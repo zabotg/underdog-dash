@@ -1,0 +1,16 @@
+/* Room server messages on the start screen (room not found, seat taken...). */
+.room-error {
+  flex-basis: 100%;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #FFE0DC;
+  color: #8C1F14;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.room-error[hidden] {
+  display: none;
+}

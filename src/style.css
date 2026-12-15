@@ -1,0 +1,1753 @@
+:root {
+  --ink: #1D1F33;
+  --panel: rgb(29 31 51 / 0.86);
+  --paper: #FBF7F0;
+  --muted: #B6B9D2;
+  --gold: #FFC23D;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  /* No rubber-banding or pull-to-refresh on phones. */
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: #E9CCA6;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+.stage canvas {
+  display: block;
+  /* The camera owns every gesture on the board. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hud button,
+.hud .action-bar,
+.hud .victory,
+.hud .picker,
+.hud .chip {
+  pointer-events: auto;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 120ms, filter 120ms;
+  /* No double-tap zoom on buttons. */
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+kbd {
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: rgb(0 0 0 / 0.16);
+}
+
+.primary {
+  --hero: var(--gold);
+  background: var(--hero);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.secondary {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.secondary kbd {
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* ---------------------------------------------------------------- power tags (cards and bar) */
+
+.power-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kind {
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.kind-automatic {
+  background: #FFE7A3;
+  color: #6B4A00;
+}
+
+.kind-optional {
+  background: #CDEBFF;
+  color: #0F4A7A;
+}
+
+.kind-passive {
+  background: #F5D3FF;
+  color: #5D1E78;
+}
+
+.faces {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.die-face {
+  width: 20px;
+  height: 20px;
+}
+
+.die-face rect {
+  fill: #ffffff;
+  stroke: #1D1F33;
+  stroke-width: 0.25;
+}
+
+.die-face circle {
+  fill: #1D1F33;
+}
+
+/* ---------------------------------------------------------------- character cards */
+
+.picker {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: rgb(20 22 38 / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.picker-panel {
+  width: min(1360px, 100%);
+  display: grid;
+  gap: 18px;
+}
+
+.picker-head {
+  text-align: center;
+}
+
+.picker-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 4px 4px 0 #F06BAE, 8px 8px 0 #4596F0;
+}
+
+.picker-lead {
+  margin: 12px 0 0;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.board-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px auto 0;
+}
+
+.board-option {
+  display: grid;
+  gap: 1px;
+  min-width: 170px;
+  padding: 8px 16px 9px;
+  border-radius: 14px;
+  border: 2px solid rgb(255 255 255 / 0.25);
+  background: transparent;
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+}
+
+.board-option strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.board-option span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.board-option:hover {
+  border-color: rgb(255 255 255 / 0.55);
+}
+
+.board-option[aria-checked='true'] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.board-option[aria-checked='true'] span {
+  color: rgb(29 31 51 / 0.75);
+}
+
+.board-option:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+}
+
+.hero-card {
+  --hero: #fff;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  text-align: left;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgb(10 12 30 / 0.3);
+  outline: 4px solid transparent;
+  outline-offset: -4px;
+}
+
+.hero-card.picked {
+  outline-color: var(--hero);
+}
+
+.hero-card:not(.picked) .card-art img {
+  filter: saturate(0.85);
+}
+
+.card-art {
+  position: relative;
+  background: radial-gradient(circle at 50% 60%, rgb(255 255 255 / 0.35), transparent 65%), var(--hero);
+  display: grid;
+  place-items: center;
+}
+
+.card-art img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.seat {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.85rem;
+}
+
+.seat:empty {
+  display: none;
+}
+
+
+.card-body {
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+
+.card-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card-power {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hero);
+  filter: brightness(0.8);
+}
+
+.pro-con {
+  margin: 2px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 8px;
+  align-items: baseline;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.pro-con dt {
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.pro-con dt.pro {
+  background: #D7F5E1;
+  color: #146B3A;
+}
+
+.pro-con dt.con {
+  background: #FFE0DC;
+  color: #A3261B;
+}
+
+.pro-con dd {
+  margin: 0;
+  color: #3A3D57;
+}
+
+.card-move {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6A6D86;
+}
+
+.picker-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  background: var(--panel);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+
+.lineup {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lineup li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lineup-seat {
+  background: var(--hero);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-weight: 800;
+}
+
+.lineup-empty {
+  color: var(--muted);
+}
+
+/* Who plays a seat: a person (outlined in the hero colour) or the computer (filled, like a chip). */
+.lineup-who {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  border: 2px solid var(--hero);
+  gap: 6px;
+}
+
+/* Online, a seat this device can't switch is a label, not a button: a quieter outline. */
+span.lineup-who {
+  border-color: rgb(255 255 255 / 0.22);
+  color: var(--muted);
+}
+
+span.lineup-who.cpu {
+  border-color: #0E1022;
+  color: #9FE3FF;
+}
+
+/* ---------------------------------------------------------------- online room */
+
+.room-panel {
+  margin: 14px auto 0;
+  width: min(760px, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgb(29 31 51 / 0.72);
+  text-align: left;
+}
+
+.room-or {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.room-join {
+  display: flex;
+  gap: 8px;
+}
+
+.room-join input {
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  width: 7.2em;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.room-join input::placeholder {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.room-join input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+/* The code is read aloud across the room: big, spaced letters on a ticket-like slab. */
+.room-code {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 18px 10px;
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.room-code-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.room-code strong {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  margin-right: -0.18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-share {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.88rem;
+}
+
+.room-link {
+  display: block;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.82rem;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.room-share small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.room-devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.85rem;
+  flex-basis: 100%;
+  justify-content: center;
+}
+
+.room-devices li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.room-devices li::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7D8099;
+}
+
+.room-devices li.online::before {
+  background: #5CF29A;
+  box-shadow: 0 0 6px rgb(92 242 154 / 0.8);
+}
+
+.room-devices li.offline {
+  color: var(--muted);
+}
+
+/* Cards another device already holds: still show whose seat it is, but clearly not for picking. */
+.hero-card.taken {
+  cursor: not-allowed;
+}
+
+.hero-card.taken .card-body,
+.hero-card.taken .card-art img {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+
+.hero-card.taken .seat {
+  opacity: 1;
+}
+
+/* Only the host picks the board: the others see it, dimmed, with the choice still marked. */
+.board-option:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+
+.board-option:disabled[aria-checked='true'] {
+  opacity: 0.85;
+}
+
+.lineup-who.cpu {
+  background: #0E1022;
+  border-color: #0E1022;
+  color: #9FE3FF;
+  border-radius: 7px;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 0 0 1px rgb(159 227 255 / 0.35);
+}
+
+/* A little blinking status light on the computer's pill. */
+.lineup-who.cpu::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #5CF29A;
+  box-shadow: 0 0 6px #5CF29A;
+}
+
+.lineup-who:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.start {
+  font-size: 1.05rem;
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- line-up portraits */
+
+.lineup-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.chip {
+  --hero: #fff;
+  position: relative;
+  width: 64px;
+  display: grid;
+  justify-items: center;
+  transition: transform 200ms;
+}
+
+.chip img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, rgb(255 255 255 / 0.35), transparent 70%), var(--hero);
+  border: 3px solid rgb(255 255 255 / 0.9);
+  object-fit: contain;
+  box-shadow: 0 6px 16px rgb(10 12 30 / 0.3);
+}
+
+.chip.active {
+  transform: translateY(4px) scale(1.18);
+}
+
+.chip.active img {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgb(255 194 61 / 0.45), 0 6px 16px rgb(10 12 30 / 0.3);
+}
+
+.chip.skipping img {
+  filter: grayscale(0.8) brightness(0.8);
+}
+
+.chip-seat {
+  margin-top: -10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.chip-badge {
+  margin-top: 3px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.chip.winner .chip-badge {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- action bar */
+
+.action-bar {
+  --hero: #fff;
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(820px, calc(100% - 32px));
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--panel);
+  border-radius: 22px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 10px 14px 10px 10px;
+  box-shadow: 0 12px 30px rgb(10 12 30 / 0.3);
+}
+
+.die-readout {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.die-value {
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.die-value.stale {
+  color: #A0A3B8;
+}
+
+.bar-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.bar-portrait {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, rgb(255 255 255 / 0.35), transparent 70%), var(--hero);
+  object-fit: contain;
+  flex: none;
+}
+
+.bar-hero-text {
+  display: grid;
+  gap: 4px;
+}
+
+.bar-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.bar-power {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bar-power-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--hero);
+  filter: brightness(1.25);
+}
+
+.bar-body {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  text-align: right;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.prompt:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.action-bar .primary {
+  background: var(--hero);
+}
+
+.tools {
+  position: fixed;
+  right: 16px;
+  top: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.tool {
+  background: var(--panel);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 7px 12px;
+}
+
+.tool.armed {
+  background: #EE4B3F;
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- feedback */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 120px;
+  transform: translate(-50%, 8px);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 180ms, transform 180ms;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The result sits at the top so the winner and the confetti on the board stay in view. */
+.victory {
+  --hero: #fff;
+  position: fixed;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.victory-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 22px;
+  padding: 14px 22px 14px 14px;
+  border-bottom: 6px solid var(--hero);
+  box-shadow: 0 14px 36px rgb(10 12 30 / 0.35);
+}
+
+.victory-portrait {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, rgb(255 255 255 / 0.35), transparent 70%), var(--hero);
+  object-fit: contain;
+}
+
+.victory-text h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.victory-text p {
+  margin: 2px 0 10px;
+}
+
+.victory-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.victory-card .primary {
+  background: var(--hero);
+}
+
+.victory-card .secondary {
+  background: #ECE7DD;
+  color: var(--ink);
+}
+
+@media (max-width: 980px) {
+  .bar-hero-text .power-tags {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .bar-hero {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- touch screens */
+
+/* Touch-only devices: keyboard hints mean nothing without a keyboard. */
+@media (hover: none) and (pointer: coarse) {
+  .hud kbd {
+    display: none;
+  }
+
+  /* Buttons that held a hint stay centred and balanced without it. */
+  .hud button:has(> kbd) {
+    justify-content: center;
+  }
+}
+
+@media (pointer: coarse) {
+
+  button {
+    min-height: 44px;
+  }
+
+  .tool {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  button.lineup-who {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  span.lineup-who {
+    min-height: 32px;
+    padding: 0 12px;
+  }
+
+  button:hover:not(:disabled) {
+    filter: none;
+    transform: none;
+  }
+
+  button:active:not(:disabled) {
+    filter: brightness(0.92);
+    transform: scale(0.97);
+  }
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 640px) {
+  .picker {
+    place-items: start center;
+    padding: max(14px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  }
+
+  .picker-panel {
+    gap: 12px;
+  }
+
+  .picker-title {
+    font-size: 2.3rem;
+    text-shadow: 3px 3px 0 #F06BAE, 6px 6px 0 #4596F0;
+  }
+
+  .picker-lead {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+    max-width: 34ch;
+    margin-inline: auto;
+  }
+
+  .board-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 12px;
+  }
+
+  .room-panel {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .room-create {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .room-join {
+    flex: 1 1 100%;
+  }
+
+  .room-join input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .room-code strong {
+    font-size: 2rem;
+  }
+
+  .room-share {
+    flex-basis: 100%;
+  }
+
+  .room-link {
+    overflow-wrap: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .room-leave {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  /* Game modes: as many equal columns as there are modes (two now, three with Online). */
+  .board-choice.mode-choice {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    margin-top: 10px;
+  }
+
+  .mode-option {
+    min-height: 48px;
+    padding: 7px 9px 8px;
+  }
+
+  .mode-option span {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .board-option {
+    min-width: 0;
+    min-height: 56px;
+    padding: 7px 11px 8px;
+  }
+
+  .board-option strong {
+    font-size: 0.92rem;
+  }
+
+  .board-option span {
+    font-size: 0.74rem;
+  }
+
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hero-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    border-radius: 16px;
+  }
+
+  .card-art img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .seat {
+    top: 6px;
+    left: 6px;
+    font-size: 0.75rem;
+  }
+
+  .card-body {
+    padding: 8px 10px 10px;
+    gap: 4px;
+  }
+
+  .card-name {
+    font-size: 1.02rem;
+  }
+
+  .card-power {
+    font-size: 0.86rem;
+  }
+
+  .pro-con {
+    font-size: 0.76rem;
+    gap: 4px 6px;
+  }
+
+  .pro-con dt {
+    font-size: 0.62rem;
+  }
+
+  .card-move {
+    font-size: 0.72rem;
+  }
+
+  /* The line-up and the start button stay on screen while the cards scroll underneath. */
+  .picker-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin: 0 -10px;
+    border-radius: 18px 18px 0 0;
+    padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: rgb(29 31 51 / 0.96);
+    box-shadow: 0 -10px 24px rgb(10 12 30 / 0.35);
+  }
+
+  .start {
+    justify-content: center;
+    min-height: 50px;
+  }
+
+  /* Race HUD: buttons in the top corner, portraits on the row under them. */
+  .tools {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .tool {
+    font-size: 0.82rem;
+  }
+
+  .lineup-bar {
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+    gap: 6px;
+    max-width: calc(100% - 20px);
+  }
+
+  .chip {
+    width: 48px;
+  }
+
+  .chip img {
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+  }
+
+  .chip-seat {
+    margin-top: -8px;
+    font-size: 0.62rem;
+  }
+
+  .chip-badge {
+    font-size: 0.58rem;
+  }
+
+  .chip.active {
+    transform: translateY(2px) scale(1.12);
+  }
+
+  /* A portrait's card opens centred under the whole row, so it never hangs off the screen edge. */
+  .lineup-bar .chip {
+    position: static;
+  }
+
+  .lineup-bar .chip .chip-card {
+    left: 50% !important;
+    right: auto !important;
+    top: calc(100% + 8px);
+    width: min(340px, calc(100vw - 20px));
+    transform: translate(-50%, 0) !important;
+  }
+
+  .action-bar {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    gap: 10px;
+    padding: 8px 10px 8px 8px;
+    border-radius: 18px;
+  }
+
+  .die-readout {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+  }
+
+  .die-value {
+    font-size: 1.9rem;
+  }
+
+  .prompt {
+    font-size: 0.9rem;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.92rem;
+    line-height: 1.2;
+  }
+
+  .toast {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 96px);
+    max-width: calc(100% - 32px);
+    text-align: center;
+  }
+
+  .victory {
+    top: calc(max(10px, env(safe-area-inset-top)) + 128px);
+    width: calc(100% - 20px);
+  }
+
+  .victory-card {
+    gap: 12px;
+    padding: 12px 14px 12px 10px;
+  }
+
+  .victory-portrait {
+    width: 64px;
+    height: 64px;
+  }
+
+  .victory-text h2 {
+    font-size: 1.35rem;
+  }
+
+  .victory-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Phones either way up: one row of seats that scrolls sideways, so six players never push the
+   cards off screen. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  /* Keep the panel at screen width: the line-up scrolls, it never widens the page. */
+  .picker {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: hidden;
+  }
+
+  .picker-panel {
+    min-width: 0;
+  }
+
+  .picker-foot {
+    min-width: 0;
+  }
+
+  .lineup {
+    flex-wrap: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -2px;
+    padding: 0 2px;
+    touch-action: pan-x;
+  }
+
+  .lineup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lineup li {
+    flex: none;
+    gap: 5px;
+    background: rgb(255 255 255 / 0.07);
+    border-radius: 999px;
+    padding: 0 0 0 4px;
+    font-size: 0.82rem;
+  }
+
+  .lineup li > span:nth-child(2) {
+    max-width: 9ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lineup li:has(.lineup-who) {
+    padding: 0;
+    padding-left: 4px;
+  }
+
+  .lineup-empty {
+    background: none !important;
+    padding: 10px 0 !important;
+  }
+
+}
+
+/* Phones either way up: a power with many choices (the remote's swaps) becomes a scrolling grid
+   instead of a column that covers the board. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .actions:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 6px;
+    max-height: min(40dvh, 280px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding-right: 2px;
+  }
+
+  .actions:has(> :nth-child(3)) button {
+    font-size: 0.84rem;
+    padding: 6px 10px;
+    min-height: 44px;
+    text-align: center;
+  }
+}
+
+/* Phones on their side: little height, so everything gets slimmer. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .picker {
+    place-items: start center;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  }
+
+  .picker-title {
+    font-size: 2rem;
+  }
+
+  .picker-lead {
+    margin-top: 6px;
+    font-size: 0.9rem;
+  }
+
+  .board-choice {
+    margin-top: 10px;
+  }
+
+  .board-option {
+    min-width: 150px;
+    padding: 5px 12px 6px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+
+  .hero-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .card-art img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .card-body {
+    padding: 8px 10px 10px;
+  }
+
+  .pro-con {
+    font-size: 0.76rem;
+  }
+
+  .picker-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-direction: row;
+    margin: 0 -14px;
+    border-radius: 16px 16px 0 0;
+    padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: rgb(29 31 51 / 0.96);
+    box-shadow: 0 -10px 24px rgb(10 12 30 / 0.35);
+  }
+
+  .tools {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .lineup-bar {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    transform: none;
+    gap: 6px;
+  }
+
+  .chip {
+    width: 44px;
+  }
+
+  .chip img {
+    width: 40px;
+    height: 40px;
+    border-width: 2px;
+  }
+
+  .chip-seat {
+    margin-top: -8px;
+    font-size: 0.6rem;
+  }
+
+  .chip-badge {
+    font-size: 0.56rem;
+  }
+
+  .chip.active {
+    transform: translateY(2px) scale(1.1);
+  }
+
+  /* The row sits in the top-left corner here: cards open from its left edge, clear of the tools. */
+  .lineup-bar .chip {
+    position: static;
+  }
+
+  .lineup-bar .chip .chip-card {
+    left: 0 !important;
+    right: auto !important;
+    top: calc(100% + 6px);
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    transform: none !important;
+  }
+
+  .action-bar {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: min(720px, calc(100% - 20px));
+    padding: 6px 10px 6px 6px;
+    border-radius: 16px;
+  }
+
+  .die-readout,
+  .bar-portrait {
+    width: 46px;
+    height: 46px;
+  }
+
+  .die-value {
+    font-size: 1.7rem;
+  }
+
+  .bar-body {
+    grid-template-columns: auto minmax(0, auto);
+    align-items: center;
+    justify-content: end;
+  }
+
+  /* With a list of choices, the bar drops the portrait and gives the list the room. */
+  .action-bar:has(.actions > :nth-child(3)) .bar-hero {
+    display: none;
+  }
+
+  .action-bar:has(.actions > :nth-child(3)) .bar-body {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .actions:has(> :nth-child(3)) {
+    max-height: calc(100dvh - 120px);
+  }
+
+  .toast {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 72px);
+  }
+
+  .victory {
+    top: max(60px, calc(env(safe-area-inset-top) + 60px));
+  }
+
+  .victory-portrait {
+    width: 60px;
+    height: 60px;
+  }
+
+  .victory-text h2 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- start screen steps */
+
+.picker-panel > [hidden] {
+  display: none !important;
+}
+
+.picker-head {
+  position: relative;
+}
+
+.picker-title.small {
+  font-size: 1.5rem;
+  text-shadow: 2px 2px 0 #F06BAE, 4px 4px 0 #4596F0;
+}
+
+.picker-step {
+  margin: 22px 0 0;
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 800;
+  color: #fff;
+}
+
+.picker-title.small + .picker-step {
+  margin-top: 14px;
+}
+
+.picker-summary {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.picker-back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-height: 40px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.3);
+  background: rgb(20 22 38 / 0.5);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.picker-back::before {
+  content: '‹ ';
+  font-size: 1.2em;
+}
+
+.picker-back:hover {
+  border-color: rgb(255 255 255 / 0.6);
+}
+
+.picker-back:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.step-options {
+  display: grid;
+  gap: 14px;
+  width: min(880px, 100%);
+  margin: 4px auto 0;
+}
+
+.mode-choice {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.step-options.board-choice {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(720px, 100%);
+}
+
+.step-option {
+  --accent: var(--gold);
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 3px solid rgb(255 255 255 / 0.16);
+  background: var(--panel);
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 6px 0 var(--accent);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.step-option strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.step-option span {
+  font-size: 0.98rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.step-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.step-option:active {
+  transform: scale(0.98);
+}
+
+.step-option[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--paper);
+}
+
+.step-option[aria-checked='true'] span {
+  color: var(--muted);
+}
+
+.step-option:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.mode-option[data-mode='local'] {
+  --accent: #F06BAE;
+}
+
+.mode-option[data-mode='online'] {
+  --accent: #4596F0;
+}
+
+.step-option.board-option:nth-child(2) {
+  --accent: #F06BAE;
+}
+
+.step-option.board-option:nth-child(3) {
+  --accent: #4596F0;
+}
+
+.step-option.board-option:nth-child(4) {
+  --accent: #6CCB7A;
+}
+
+.step-option.board-option:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.step-cards {
+  display: grid;
+  gap: 14px;
+}
+
+.step-cards .picker-lead {
+  margin: 0;
+  text-align: center;
+}
+
+.step-room .room-panel {
+  margin-top: 4px;
+}
+
+.room-next {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .picker-back {
+    position: static;
+    justify-self: start;
+    margin-bottom: 10px;
+  }
+
+  .picker-head {
+    display: grid;
+    justify-items: center;
+  }
+
+  .picker-step {
+    margin-top: 16px;
+  }
+
+  .mode-choice,
+  .step-options.board-choice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .step-option {
+    min-height: 0;
+    padding: 16px 18px;
+    border-radius: 18px;
+  }
+
+  .step-option strong {
+    font-size: 1.25rem;
+  }
+
+  .step-option span {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .picker-title.small {
+    display: none;
+  }
+
+  .picker-title.small + .picker-step {
+    margin-top: 0;
+  }
+}

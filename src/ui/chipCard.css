@@ -1,0 +1,120 @@
+/* The portrait at the top of the race is a button: hovering, focusing or tapping it shows the
+   character's card under it. Kept apart from style.css so it can change on its own. */
+
+.chip-face {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip-face:focus-visible {
+  outline: none;
+}
+
+.chip-face:focus-visible img {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.chip-card {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 30;
+  width: min(300px, calc(100vw - 24px));
+  padding: 12px 14px 13px;
+  display: grid;
+  gap: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 16px;
+  border-top: 6px solid var(--hero);
+  box-shadow: 0 14px 34px rgb(10 12 30 / 0.35);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition: opacity 140ms, transform 140ms, visibility 0s 140ms;
+  pointer-events: none;
+}
+
+/* Keep the cards of the first and last portraits on screen. */
+.chip:first-child .chip-card {
+  left: 0;
+  transform: translate(0, -4px);
+}
+
+.chip:last-child:not(:first-child) .chip-card {
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+}
+
+@media (hover: hover) {
+  .chip:hover .chip-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity 140ms, transform 140ms;
+  }
+
+  .chip:first-child:hover .chip-card,
+  .chip:last-child:not(:first-child):hover .chip-card {
+    transform: translate(0, 0);
+  }
+}
+
+.chip:focus-within .chip-card,
+.chip.open .chip-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 140ms, transform 140ms;
+}
+
+.chip:first-child:focus-within .chip-card,
+.chip:first-child.open .chip-card,
+.chip:last-child:not(:first-child):focus-within .chip-card,
+.chip:last-child:not(:first-child).open .chip-card {
+  transform: translate(0, 0);
+}
+
+.chip-card-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.chip-card-power {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--hero);
+  filter: brightness(0.75) saturate(1.2);
+}
+
+.chip-card .pro-con {
+  font-size: 0.82rem;
+}
+
+.chip-card-status {
+  margin: 2px 0 0;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgb(29 31 51 / 0.07);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #3A3D57;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-card {
+    transition: none;
+  }
+}
