@@ -461,7 +461,7 @@ export class Sfx {
     }
   }
 
-  /** A quick forró-style arpeggio, up when squeezing in, down when opening out. */
+  /** A quick accordion arpeggio, up when squeezing in, down when opening out. */
   private accordion(mode: 'in' | 'out') {
     const notes = mode === 'in' ? [67, 71, 74, 79] : [79, 74, 71, 67];
     notes.forEach((n, i) => this.reed(n, i * 0.085, 0.5 - i * 0.07, 0.03));

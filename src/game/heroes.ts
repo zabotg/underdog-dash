@@ -4,7 +4,7 @@ import type { HeroDef } from './types';
 export const heroes: Record<string, HeroDef> = {
   bola: {
     id: 'bola',
-    name: 'Bola de Boliche',
+    name: 'Bowling Ball',
     abilityId: 'strike',
     color: '#6A4FE0',
     accent: '#C9B8FF',
@@ -12,7 +12,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   chinelo: {
     id: 'chinelo',
-    name: 'Chinelo Voador',
+    name: 'Flying Flip-Flop',
     abilityId: 'slipper',
     color: '#2B8FE6',
     accent: '#FFFFFF',
@@ -20,7 +20,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   sabonete: {
     id: 'sabonete',
-    name: 'Sabonete Fugitivo',
+    name: 'Runaway Soap',
     abilityId: 'slippery',
     color: '#F07AB3',
     accent: '#FFE3F0',
@@ -28,7 +28,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   ima: {
     id: 'ima',
-    name: 'Ímã de Geladeira',
+    name: 'Fridge Magnet',
     abilityId: 'magnet',
     color: '#E5484D',
     accent: '#D9DEE6',
@@ -36,7 +36,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   pote: {
     id: 'pote',
-    name: 'Pote de Sorvete com Feijão',
+    name: 'Ice Cream Tub of Beans',
     abilityId: 'beans',
     color: '#C08A4A',
     accent: '#F6EEDD',
@@ -44,7 +44,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   controle: {
     id: 'controle',
-    name: 'Controle Remoto',
+    name: 'Remote Control',
     abilityId: 'remote',
     color: '#4A5670',
     accent: '#3FD08A',
@@ -52,7 +52,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   caramelo: {
     id: 'caramelo',
-    name: 'Caramelo',
+    name: 'Caramel',
     abilityId: 'fetch',
     color: '#C46A2B',
     accent: '#F3D3A6',
@@ -60,7 +60,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   conelio: {
     id: 'conelio',
-    name: 'Conélio',
+    name: 'Conelius',
     abilityId: 'cone',
     color: '#FF7A1A',
     accent: '#FFFFFF',
@@ -68,7 +68,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   pipoca: {
     id: 'pipoca',
-    name: 'Pipoca Nervosa',
+    name: 'Nervous Popcorn',
     abilityId: 'popcorn',
     color: '#E9C46A',
     accent: '#FFF8E7',
@@ -76,7 +76,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   carrinho: {
     id: 'carrinho',
-    name: 'Carrinho de Mercado',
+    name: 'Shopping Cart',
     abilityId: 'cart',
     color: '#16967E',
     accent: '#C7CED6',
@@ -84,7 +84,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   sanfona: {
     id: 'sanfona',
-    name: 'Sanfona',
+    name: 'Accordion',
     abilityId: 'accordion',
     color: '#9C2A44',
     accent: '#F4E2B8',
@@ -92,7 +92,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   galinha: {
     id: 'galinha',
-    name: 'Galinha de Borracha',
+    name: 'Rubber Chicken',
     abilityId: 'scream',
     color: '#FFD93B',
     accent: '#FF7A2F',
@@ -100,7 +100,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   pressao: {
     id: 'pressao',
-    name: 'Dona Pressão',
+    name: 'Mrs. Pressure',
     abilityId: 'pressure',
     color: '#8E9BAA',
     accent: '#2B2F3A',
@@ -108,7 +108,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   fita: {
     id: 'fita',
-    name: 'Fita K7',
+    name: 'Cassette Tape',
     abilityId: 'rewind',
     color: '#1FA9C4',
     accent: '#F2E6C9',
@@ -116,7 +116,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   mola: {
     id: 'mola',
-    name: 'Dona Mola',
+    name: 'Mrs. Spring',
     abilityId: 'spring',
     color: '#8BD346',
     accent: '#FFFFFF',
@@ -124,7 +124,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   joao: {
     id: 'joao',
-    name: 'João-Bobo',
+    name: 'Wobbly Joe',
     abilityId: 'wobble',
     color: '#3D5AFE',
     accent: '#FFFFFF',
@@ -132,7 +132,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   papagaio: {
     id: 'papagaio',
-    name: 'Papagaio Fofoqueiro',
+    name: 'Gossip Parrot',
     abilityId: 'copy',
     color: '#21B573',
     accent: '#FFD23F',
@@ -140,7 +140,7 @@ export const heroes: Record<string, HeroDef> = {
   },
   lesma: {
     id: 'lesma',
-    name: 'Lesma Lerda',
+    name: 'Sluggish Snail',
     abilityId: 'slime',
     color: '#B07FD9',
     accent: '#C9F27A',

@@ -85,13 +85,13 @@ const LEAPS: Record<string, string> = { spring: 'leapSpring', cart: 'leapThrow',
 
 /** Speech bubbles for the characters' small reactions. */
 const QUIRK_TEXT: Record<string, string> = {
-  attracted: 'Grudou!',
-  slipped: 'Escorregou!',
-  scared: 'Que susto!',
-  battery: 'Acabou a pilha!',
-  fell: 'Caiu sentado!',
-  deflated: 'Sem pressão...',
-  knockedOver: 'Tombou!',
+  attracted: 'Stuck!',
+  slipped: 'Whoops!',
+  scared: 'Eek!',
+  battery: 'Battery dead!',
+  fell: 'Plop!',
+  deflated: 'Out of steam...',
+  knockedOver: 'Knocked over!',
 };
 const CHEVRON_Y = 0.45;
 
@@ -162,15 +162,15 @@ export class BoardScene {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.animator.speed = 0.35;
 
-    bootStep('renderizador');
+    bootStep('renderer');
     this.env = buildEnvironment(this.scene, this.renderer);
-    bootStep('ambiente');
+    bootStep('environment');
     this.env.setShadowQuality(true);
     this.board = buildBoard(track);
     this.scene.add(this.board.root);
-    bootStep('tabuleiro');
+    bootStep('board');
     this.scene.add(buildRoom(new THREE.Box3().setFromObject(this.board.root)));
-    bootStep('mesa e cômodo');
+    bootStep('table and room');
     const dieSpot = this.board.dieSpot;
     this.die.root.position.copy(dieSpot);
     this.scene.add(this.die.root);
@@ -250,7 +250,7 @@ export class BoardScene {
 
   setQuality(q: Quality) {
     this.post.setQuality(q);
-    this.env.setShadowQuality(q !== 'media');
+    this.env.setShadowQuality(q !== 'medium');
     this.renderer.shadowMap.needsUpdate = true;
     this.perf = { frames: 0, time: 0, settled: 0 };
     this.frameTimes.length = 0;
@@ -370,35 +370,35 @@ export class BoardScene {
         case 'chasedTail': {
           const fig = this.tokens.get(ev.playerId)!.figure;
           const y0 = fig.rotation.y;
-          this.floatText(ev.playerId, 'Correu atrás do rabo!', this.heroOf(ev.playerId).color);
+          this.floatText(ev.playerId, 'Chasing its tail!', this.heroOf(ev.playerId).color);
           await this.animator.tween(900, (t) => (fig.rotation.y = y0 + easeInOut(t) * Math.PI * 4));
           break;
         }
         case 'fetched':
-          this.floatText(ev.playerId, 'Vai buscar!', this.heroOf(ev.playerId).color);
+          this.floatText(ev.playerId, 'Fetch!', this.heroOf(ev.playerId).color);
           await this.animator.wait(250);
           break;
         case 'blocked': {
           const mover = this.tokens.get(ev.moverId)!;
           this.effects.strike(mover.group.position.clone().setY(mover.group.position.y + 0.3));
-          await this.floatText(ev.playerId, 'Via interditada!', this.heroOf(ev.playerId).color);
+          await this.floatText(ev.playerId, 'Road closed!', this.heroOf(ev.playerId).color);
           break;
         }
         case 'popped': {
           const token = this.tokens.get(ev.playerId)!;
           this.effects.sparkle(token.group.position.clone().setY(token.group.position.y + 0.5), '#FFF3C4');
-          this.floatText(ev.playerId, 'Estourei!', token.hero.color);
+          this.floatText(ev.playerId, 'Pop!', token.hero.color);
           await this.animator.wait(200);
           break;
         }
         case 'collected': {
           const target = this.tokens.get(ev.targetId)!;
           this.effects.sparkle(target.group.position.clone().setY(target.group.position.y + 0.4), this.heroOf(ev.playerId).color);
-          this.floatText(ev.targetId, 'Sobe aí!', this.heroOf(ev.playerId).color);
+          this.floatText(ev.targetId, 'Hop in!', this.heroOf(ev.playerId).color);
           break;
         }
         case 'jammed':
-          await this.shake(ev.playerId, 'Rodinha travou!');
+          await this.shake(ev.playerId, 'Wheel jammed!');
           break;
         case 'squeezed':
           await this.squeeze(ev.playerId, ev.mode);
@@ -409,14 +409,14 @@ export class BoardScene {
         case 'pressureRose': {
           const token = this.tokens.get(ev.playerId)!;
           this.effects.dust(token.group.position.clone().setY(token.group.position.y + token.height), 0.4);
-          await this.shake(ev.playerId, `Pressão ${ev.charges}/${BALANCE.pressureCharges}`, 0.6);
+          await this.shake(ev.playerId, `Pressure ${ev.charges}/${BALANCE.pressureCharges}`, 0.6);
           break;
         }
         case 'exploded': {
           const token = this.tokens.get(ev.playerId)!;
           this.effects.strike(token.group.position.clone().setY(token.group.position.y + 0.3));
           this.effects.dust(token.group.position.clone(), 1.6);
-          await this.floatText(ev.playerId, 'Vai explodir!', token.hero.color);
+          await this.floatText(ev.playerId, 'Gonna blow!', token.hero.color);
           break;
         }
         case 'rewound':
@@ -433,7 +433,7 @@ export class BoardScene {
           break;
         }
         case 'wobbled':
-          this.floatText(ev.playerId, 'Opa!', this.heroOf(ev.playerId).color);
+          this.floatText(ev.playerId, 'Oops!', this.heroOf(ev.playerId).color);
           break;
         case 'quirk':
           await this.shake(ev.playerId, QUIRK_TEXT[ev.quirk] ?? '!', 0.8);
@@ -441,7 +441,7 @@ export class BoardScene {
         case 'copied': {
           const token = this.tokens.get(ev.playerId)!;
           this.effects.sparkle(token.group.position.clone().setY(token.group.position.y + token.height), this.heroes[ev.heroId].color);
-          await this.floatText(ev.playerId, `Copiou ${this.heroes[ev.heroId].name}!`, this.heroes[ev.heroId].color);
+          await this.floatText(ev.playerId, `Copied ${this.heroes[ev.heroId].name}!`, this.heroes[ev.heroId].color);
           break;
         }
         case 'slimeLaid': {
@@ -462,7 +462,7 @@ export class BoardScene {
             this.scene.remove(slime);
           }
           this.tokens.get(ev.playerId)!.skipLabel.visible = true;
-          await this.shake(ev.playerId, 'Grudou na gosma!');
+          await this.shake(ev.playerId, 'Stuck in the slime!');
           break;
         }
         case 'special': {
@@ -470,11 +470,11 @@ export class BoardScene {
           const at = token.group.position.clone().setY(token.group.position.y + 0.3);
           if (ev.special === 'boost') {
             this.effects.sparkle(at, '#1FBF75');
-            await this.floatText(ev.playerId, 'Embalo! +2', '#1FBF75');
+            await this.floatText(ev.playerId, 'Boost! +2', '#1FBF75');
           } else if (ev.special === 'banana') {
             const fig = token.figure;
             const y0 = fig.rotation.y;
-            this.floatText(ev.playerId, 'Casca de banana!', '#C9A000');
+            this.floatText(ev.playerId, 'Banana peel!', '#C9A000');
             await this.animator.tween(520, (t) => {
               fig.rotation.y = y0 + easeInOut(t) * Math.PI * 2;
               fig.rotation.z = Math.sin(t * Math.PI) * 0.35;
@@ -482,7 +482,7 @@ export class BoardScene {
             fig.rotation.set(0, y0, 0);
           } else {
             this.effects.sparkle(at, '#8E5CF7');
-            await this.floatText(ev.playerId, 'Joga de novo!', '#8E5CF7');
+            await this.floatText(ev.playerId, 'Roll again!', '#8E5CF7');
           }
           break;
         }
@@ -495,7 +495,7 @@ export class BoardScene {
         case 'puddleTriggered': {
           const at = tileTop(this.track, getNode(this.track, ev.nodeId));
           this.effects.splash(at.clone().setY(at.y + 0.05));
-          this.floatText(ev.playerId, 'Feijão!', '#6B3A1F');
+          this.floatText(ev.playerId, 'Beans!', '#6B3A1F');
           const puddle = this.puddles.get(ev.nodeId);
           if (puddle) {
             this.puddles.delete(ev.nodeId);
@@ -510,7 +510,7 @@ export class BoardScene {
         case 'redirected': {
           const token = this.tokens.get(ev.playerId)!;
           this.effects.bubbles(token.group.position.clone().setY(token.group.position.y + 0.3));
-          await this.floatText(ev.playerId, 'Escorregou pra frente!', token.hero.color);
+          await this.floatText(ev.playerId, 'Slid forward!', token.hero.color);
           break;
         }
         case 'swapped':
@@ -519,7 +519,7 @@ export class BoardScene {
         case 'turnSkipped': {
           const token = this.tokens.get(ev.playerId)!;
           token.skipLabel.visible = false;
-          await this.floatText(ev.playerId, 'Perde a vez', '#2B2F45');
+          await this.floatText(ev.playerId, 'Loses a turn', '#2B2F45');
           break;
         }
         case 'turnEnded':
@@ -582,7 +582,7 @@ export class BoardScene {
     crown.position.y = height + 0.06;
     crown.visible = false;
 
-    const skipLabel = makeTextSprite('Perde a vez', { size: 0.24, color: '#ffffff', background: 'rgba(43,47,69,0.92)' });
+    const skipLabel = makeTextSprite('Loses a turn', { size: 0.24, color: '#ffffff', background: 'rgba(43,47,69,0.92)' });
     skipLabel.position.y = height + 0.32;
     skipLabel.visible = false;
 
@@ -916,7 +916,7 @@ export class BoardScene {
       this.effects.sparkle(magnet.group.position.clone().setY(magnet.group.position.y + 0.5), magnet.hero.color);
       return;
     }
-    if (cause === 'chicken') this.floatText(playerId, 'Troco da galinha!', '#E0A800');
+    if (cause === 'chicken') this.floatText(playerId, 'Chicken payback!', '#E0A800');
     if (direction === 'forward' && LEAPS[cause] && path.length > 2) {
       await this.travel(token, path[path.length - 1], LEAPS[cause] as MoveStyle);
       return;
@@ -963,7 +963,7 @@ export class BoardScene {
       fig.rotation.x = -1.1 + easeInOut(t) * 2.4;
     });
     this.effects.strike(target.group.position.clone().setY(target.group.position.y + 0.3));
-    this.floatText(targetId, 'Chinelada!', slapper.hero.color);
+    this.floatText(targetId, 'Slap!', slapper.hero.color);
     await this.animator.tween(180, (t) => {
       fig.rotation.x = 1.3 * (1 - t);
       fig.position.y = 0.31 - t * 0.25;
@@ -976,7 +976,7 @@ export class BoardScene {
     const token = this.tokens.get(targetId)!;
     const fig = token.figure;
     this.effects.strike(token.group.position.clone().setY(token.group.position.y + 0.25));
-    this.floatText(targetId, resisted ? 'Nem amassou!' : 'Strike!', this.heroOf(this.currentPlayerId).color);
+    this.floatText(targetId, resisted ? 'Not a dent!' : 'Strike!', this.heroOf(this.currentPlayerId).color);
     await this.animator.tween(420, (t) => {
       const squash = t < 0.3 ? t / 0.3 : 1 - (t - 0.3) / 0.7;
       fig.scale.set(1 + squash * 0.45, 1 - squash * 0.7, 1 + squash * 0.45);
@@ -1007,7 +1007,7 @@ export class BoardScene {
   private async squeeze(playerId: string, mode: 'in' | 'out') {
     const token = this.tokens.get(playerId)!;
     const fig = token.figure;
-    this.floatText(playerId, mode === 'in' ? 'Aperta!' : 'Abre!', token.hero.color);
+    this.floatText(playerId, mode === 'in' ? 'Squeeze!' : 'Stretch!', token.hero.color);
     this.effects.dust(token.group.position.clone().setY(token.group.position.y + 0.1), 1.4);
     await this.animator.tween(520, (t) => {
       const k = Math.sin(t * Math.PI);
@@ -1020,7 +1020,7 @@ export class BoardScene {
   /** Every piece runs backwards to where the round began, all at once, like a tape rewinding. */
   private async rewind(playerId: string, moves: { playerId: string; from: string; to: string }[]) {
     const fita = this.tokens.get(playerId)!;
-    this.floatText(playerId, 'Rebobinando...', fita.hero.color);
+    this.floatText(playerId, 'Rewinding...', fita.hero.color);
     const movers = moves.map((m) => this.tokens.get(m.playerId)!);
     const from = new Map([...this.tokens.values()].map((t) => [t.playerId, t.group.position.clone()]));
     for (const m of moves) this.tokens.get(m.playerId)!.nodeId = m.to;
@@ -1076,7 +1076,7 @@ export class BoardScene {
     });
     fig.rotation.z = 0;
     token.skipLabel.visible = true;
-    await this.floatText(playerId, 'Tombou! Perde a vez', '#2B2F45');
+    await this.floatText(playerId, 'Knocked over! Loses a turn', '#2B2F45');
   }
 
   private async placePuddle(nodeId: string) {
@@ -1091,7 +1091,7 @@ export class BoardScene {
     const tb = this.tokens.get(b)!;
     const remote = this.tokens.get(remoteId)!;
     this.effects.sparkle(remote.group.position.clone().setY(remote.group.position.y + 0.6), remote.hero.accent);
-    this.floatText(remoteId, 'Trocou de canal!', remote.hero.color);
+    this.floatText(remoteId, 'Channel changed!', remote.hero.color);
     await this.animator.tween(180, (t) => {
       for (const tok of [ta, tb]) tok.figure.scale.set(1 + t * 0.5, 1 - t * 0.96, 1 + t * 0.5);
     });

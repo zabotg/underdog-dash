@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && tsc -p server && vite build",
     "preview": "vite preview",
-    "jogar": "npm run build && vite preview",
+    "play": "npm run build && vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "balance": "rolldown scripts/balance.ts --format esm --platform node --file node_modules/.cache/balance.mjs --log-level silent && node node_modules/.cache/balance.mjs"

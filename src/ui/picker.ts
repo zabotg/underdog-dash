@@ -10,21 +10,21 @@ export type Mode = 'solo' | 'local' | 'online';
 const MODES: { id: Mode; name: string; blurb: string; lead: string }[] = [
   {
     id: 'solo',
-    name: 'Sozinho',
-    blurb: 'Você contra o computador.',
-    lead: `Escolha primeiro o seu personagem, depois de 1 a ${MAX_PLAYERS - 1} adversários para o computador jogar.`,
+    name: 'Solo',
+    blurb: 'You against the computer.',
+    lead: `Pick your character first, then 1 to ${MAX_PLAYERS - 1} rivals for the computer to play.`,
   },
   {
     id: 'local',
     name: 'Local',
-    blurb: 'Todos no mesmo aparelho, um de cada vez.',
-    lead: `Escolha de ${MIN_PLAYERS} a ${MAX_PLAYERS} personagens, um para cada pessoa. A ordem em que vocês escolhem é a ordem de jogo.`,
+    blurb: 'Everyone on the same device, taking turns.',
+    lead: `Pick ${MIN_PLAYERS} to ${MAX_PLAYERS} characters, one per person. The order you pick in is the order you play in.`,
   },
   {
     id: 'online',
     name: 'Online',
-    blurb: 'Cada um no seu celular ou computador.',
-    lead: 'Crie uma sala e abra o link nos outros aparelhos, ou entre com o código de uma sala. Cada aparelho escolhe os seus personagens.',
+    blurb: 'Each on their own phone or computer.',
+    lead: 'Create a room and open the link on the other devices, or join with a room code. Each device picks its own characters.',
   },
 ];
 
@@ -43,7 +43,7 @@ export class CharacterPicker {
   private readonly cards = new Map<string, HTMLButtonElement>();
   private readonly cardImages = new Map<string, HTMLImageElement>();
   private readonly lineup = el('ol', 'lineup');
-  private readonly start = el('button', 'primary start', 'Começar corrida');
+  private readonly start = el('button', 'primary start', 'Start race');
   private readonly heroes: HeroDef[];
   private picked: string[] = [];
   /** Heroes played by the computer. */
@@ -59,7 +59,7 @@ export class CharacterPicker {
   private readonly client: RoomClient;
   private step: Step = 'mode';
   private readonly sections = new Map<Step, HTMLElement>();
-  private readonly back = el('button', 'picker-back', 'Voltar');
+  private readonly back = el('button', 'picker-back', 'Back');
   private readonly stepTitle = el('h2', 'picker-step');
   private readonly summary = el('p', 'picker-summary');
   private readonly title = el('h1', 'picker-title', 'Desgovernados');
@@ -91,7 +91,7 @@ export class CharacterPicker {
     // Step 1: how to play.
     const modeRow = el('div', 'step-options mode-choice');
     modeRow.setAttribute('role', 'radiogroup');
-    modeRow.setAttribute('aria-label', 'Modo de jogo');
+    modeRow.setAttribute('aria-label', 'Game mode');
     for (const mode of MODES) {
       const b = el('button', 'step-option mode-option');
       b.type = 'button';
@@ -113,7 +113,7 @@ export class CharacterPicker {
     // Step 2: the board.
     const boardRow = el('div', 'step-options board-choice');
     boardRow.setAttribute('role', 'radiogroup');
-    boardRow.setAttribute('aria-label', 'Tabuleiro');
+    boardRow.setAttribute('aria-label', 'Board');
     for (const board of boards) {
       const b = el('button', 'step-option board-option');
       b.type = 'button';
@@ -297,7 +297,7 @@ export class CharacterPicker {
     if (this.picked.length < MIN_PLAYERS) return;
     this.hide();
     this.onStart(
-      this.picked.map((heroId, i) => ({ name: `Jogador ${i + 1}`, heroId, cpu: this.computer.has(heroId) })),
+      this.picked.map((heroId, i) => ({ name: `Player ${i + 1}`, heroId, cpu: this.computer.has(heroId) })),
       this.boardId,
     );
   }
@@ -316,13 +316,13 @@ export class CharacterPicker {
     const boardName = this.boards.find((b) => b.id === boardId)?.name ?? '';
     const modeName = MODES.find((m) => m.id === this.mode)!.name;
     this.stepTitle.textContent = {
-      mode: 'Como vocês vão jogar?',
-      room: 'Sala online',
-      board: 'Qual tabuleiro?',
-      cards: this.mode === 'solo' ? 'Escolha os personagens' : 'Escolham os personagens',
+      mode: 'How do you want to play?',
+      room: 'Online room',
+      board: 'Which board?',
+      cards: 'Pick the characters',
     }[this.step];
     this.summary.textContent =
-      this.step === 'board' ? modeName : this.step === 'cards' ? [modeName, boardName, room ? `Sala ${room.code}` : ''].filter(Boolean).join(', ') : '';
+      this.step === 'board' ? modeName : this.step === 'cards' ? [modeName, boardName, room ? `Room ${room.code}` : ''].filter(Boolean).join(', ') : '';
     this.summary.hidden = !this.summary.textContent;
     for (const [id, b] of this.modeButtons) b.setAttribute('aria-checked', String(id === this.mode));
     this.lead.textContent = MODES.find((m) => m.id === this.mode)!.lead;
@@ -339,21 +339,21 @@ export class CharacterPicker {
       card.classList.toggle('picked', seat >= 0);
       card.classList.toggle('taken', seat >= 0 && !mine);
       card.setAttribute('aria-pressed', String(seat >= 0));
-      card.querySelector('.seat')!.textContent = seat >= 0 ? `J${seat + 1}` : '';
+      card.querySelector('.seat')!.textContent = seat >= 0 ? `P${seat + 1}` : '';
     }
 
     const ownerLabel = (owner: string) => {
-      if (owner === 'cpu') return 'Computador';
-      if (!online || owner === this.client.id) return online ? 'Você' : 'Pessoa';
-      return room?.devices.find((d) => d.id === owner)?.name ?? 'Outro aparelho';
+      if (owner === 'cpu') return 'Computer';
+      if (!online || owner === this.client.id) return online ? 'You' : 'Person';
+      return room?.devices.find((d) => d.id === owner)?.name ?? 'Another device';
     };
     const emptyText = online
       ? room
-        ? 'Toque nas cartas para escolher os seus personagens.'
-        : 'Crie ou entre em uma sala para escolher.'
+        ? 'Tap the cards to pick your characters.'
+        : 'Create or join a room to pick.'
       : this.mode === 'solo'
-        ? 'Escolha o seu personagem.'
-        : 'Ninguém escolhido ainda.';
+        ? 'Pick your character.'
+        : 'No one picked yet.';
     this.lineup.replaceChildren(
       ...(seats.length === 0
         ? [el('li', 'lineup-empty', emptyText)]
@@ -368,8 +368,8 @@ export class CharacterPicker {
           who.classList.toggle('cpu', cpu);
           if (who instanceof HTMLButtonElement) {
             who.type = 'button';
-            who.title = 'Trocar entre pessoa e computador';
-            who.setAttribute('aria-label', `${hero.name}: ${cpu ? 'computador' : 'pessoa'}. Trocar`);
+            who.title = 'Switch between person and computer';
+            who.setAttribute('aria-label', `${hero.name}: ${cpu ? 'computer' : 'person'}. Switch`);
             who.addEventListener('click', () => {
               if (online) return this.client.setComputer(seat.heroId, !cpu);
               if (cpu) this.computer.delete(seat.heroId);
@@ -377,18 +377,18 @@ export class CharacterPicker {
               this.update();
             });
           }
-          li.append(el('span', 'lineup-seat', `J${i + 1}`), el('span', '', hero.name), who);
+          li.append(el('span', 'lineup-seat', `P${i + 1}`), el('span', '', hero.name), who);
           return li;
         })),
     );
 
     const missing = MIN_PLAYERS - seats.length;
     let label: string;
-    if (online && !room) label = 'Crie ou entre em uma sala';
-    else if (online && !isHost) label = 'Quem criou a sala começa a corrida';
-    else if (missing > 0 && this.mode === 'solo') label = seats.length === 0 ? 'Escolha o seu personagem' : 'Escolha um adversário';
-    else if (missing > 0) label = `Escolha mais ${missing === 1 ? '1 personagem' : `${missing} personagens`}`;
-    else label = 'Começar corrida';
+    if (online && !room) label = 'Create or join a room';
+    else if (online && !isHost) label = 'The room\'s creator starts the race';
+    else if (missing > 0 && this.mode === 'solo') label = seats.length === 0 ? 'Pick your character' : 'Pick a rival';
+    else if (missing > 0) label = `Pick ${missing} more ${missing === 1 ? 'character' : 'characters'}`;
+    else label = 'Start race';
     this.start.disabled = missing > 0 || (online && (!room || !isHost));
     this.start.replaceChildren(label);
     if (!this.start.disabled) this.start.append(el('kbd', '', 'Enter'));
@@ -400,46 +400,46 @@ export class CharacterPicker {
     if (this.mode !== 'online') return;
     const room = this.client.room;
     if (!room) {
-      const create = el('button', 'primary room-create', 'Criar sala');
+      const create = el('button', 'primary room-create', 'Create room');
       create.type = 'button';
       create.addEventListener('click', () => this.client.create());
       const form = el('form', 'room-join');
       const input = el('input');
       input.name = 'code';
-      input.placeholder = 'Código';
+      input.placeholder = 'Code';
       input.maxLength = 4;
       input.autocomplete = 'off';
       input.setAttribute('autocapitalize', 'characters');
-      input.setAttribute('aria-label', 'Código da sala');
-      const join = el('button', 'secondary', 'Entrar');
+      input.setAttribute('aria-label', 'Room code');
+      const join = el('button', 'secondary', 'Join');
       join.type = 'submit';
       form.append(input, join);
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const code = input.value.trim();
         if (code.length === 4) this.client.join(code);
-        else this.showError('O código da sala tem 4 letras.');
+        else this.showError('Room codes have 4 letters.');
       });
-      this.roomPanel.replaceChildren(create, el('span', 'room-or', 'ou'), form, this.roomError);
+      this.roomPanel.replaceChildren(create, el('span', 'room-or', 'or'), form, this.roomError);
       return;
     }
     const code = el('div', 'room-code');
-    code.append(el('span', 'room-code-label', 'Sala'), el('strong', '', room.code));
-    const link = room.links[0] ?? `${location.origin}/?sala=${room.code}`;
+    code.append(el('span', 'room-code-label', 'Room'), el('strong', '', room.code));
+    const link = room.links[0] ?? `${location.origin}/?room=${room.code}`;
     const share = el('div', 'room-share');
-    share.append(el('span', '', 'Nos outros aparelhos, na mesma rede Wi-Fi, abra:'), el('code', 'room-link', link));
-    if (room.links.length === 0) share.append(el('small', '', 'Para outros aparelhos acharem o jogo, rode o servidor com npm run dev -- --host.'));
+    share.append(el('span', '', 'On the other devices, on the same Wi-Fi, open:'), el('code', 'room-link', link));
+    if (room.links.length === 0) share.append(el('small', '', 'For other devices to find the game, run the server with npm run dev.'));
     const devices = el('ul', 'room-devices');
     for (const d of room.devices) {
       const li = el('li', d.online ? 'online' : 'offline');
-      const tags = [d.id === this.client.id ? 'você' : '', d.id === room.hostId ? 'criou a sala' : '', d.online ? '' : 'desconectado'].filter(Boolean);
+      const tags = [d.id === this.client.id ? 'you' : '', d.id === room.hostId ? 'created the room' : '', d.online ? '' : 'disconnected'].filter(Boolean);
       li.textContent = tags.length > 0 ? `${d.name} (${tags.join(', ')})` : d.name;
       devices.append(li);
     }
-    const leave = el('button', 'secondary room-leave', 'Sair da sala');
+    const leave = el('button', 'secondary room-leave', 'Leave room');
     leave.type = 'button';
     leave.addEventListener('click', () => this.client.leave());
-    const next = el('button', 'primary room-next', this.client.isHost ? 'Escolher tabuleiro' : 'Escolher personagens');
+    const next = el('button', 'primary room-next', this.client.isHost ? 'Choose board' : 'Choose characters');
     next.type = 'button';
     next.addEventListener('click', () => this.goTo(this.client.isHost ? 'board' : 'cards'));
     this.roomPanel.replaceChildren(code, share, devices, leave, next, this.roomError);

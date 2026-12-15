@@ -14,7 +14,7 @@ const random = () => {
 };
 
 const board = boards.find((b) => b.id === (process.argv[4] ?? boards[0].id));
-if (!board) throw new Error(`Tabuleiro desconhecido. Use um destes: ${boards.map((b) => b.id).join(', ')}`);
+if (!board) throw new Error(`Unknown board. Use one of: ${boards.map((b) => b.id).join(', ')}`);
 const rules = createDefaultRules(board);
 const ids = Object.keys(heroes);
 
@@ -67,14 +67,14 @@ for (let i = 0; i < races; i++) {
 const rows = [...tally.entries()]
   .map(([id, t]) => ({ id, ...t, index: t.wins / t.fair }))
   .sort((a, b) => b.index - a.index);
-console.log(`${board.name}: ${races} corridas, média de ${(rounds / races).toFixed(1)} rodadas\n`);
+console.log(`${board.name}: ${races} races, ${(rounds / races).toFixed(1)} rounds on average\n`);
 const counts = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
-console.log(`personagem            corridas  vitórias  esperado  índice   por nº de jogadores (${counts.join(' / ')})`);
+console.log(`character                 races      wins  expected   index   by player count (${counts.join(' / ')})`);
 for (const r of rows) {
-  const flag = r.index > 1.2 ? '  ▲ forte' : r.index < 0.8 ? '  ▼ fraco' : '';
+  const flag = r.index > 1.2 ? '  ▲ strong' : r.index < 0.8 ? '  ▼ weak' : '';
   console.log(
     `${heroes[r.id].name.padEnd(26)}${String(r.races).padStart(5)}${String(r.wins).padStart(10)}${r.fair.toFixed(1).padStart(10)}${r.index.toFixed(2).padStart(8)}   ${counts.map((n) => (r.byCount[n] ? (r.byCount[n].wins / r.byCount[n].fair).toFixed(2) : '  - ')).join(' ')}${flag}`,
   );
 }
-console.log('\nvantagem por posição (1.00 = justo):');
-console.log(seatWins.map((w, k) => `J${k + 1} ${(w / seatFair[k]).toFixed(2)}`).join('   '));
+console.log('\nadvantage by seat (1.00 = fair):');
+console.log(seatWins.map((w, k) => `P${k + 1} ${(w / seatFair[k]).toFixed(2)}`).join('   '));

@@ -17,13 +17,13 @@ import { CharacterPicker } from './ui/picker';
  */
 async function main() {
   // Board labels are drawn on canvases, so wait for the font first.
-  bootStep('início');
+  bootStep('start');
   // Never wait long for the font: some phones are slow to answer.
   await Promise.race([
     document.fonts.load('600 56px "Bricolage Grotesque Variable"').catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
-  bootStep('fonte');
+  bootStep('font');
   await nextFrame();
 
   const rulesByBoard = new Map(boards.map((b) => [b.id, createDefaultRules(b)]));
@@ -40,7 +40,7 @@ async function main() {
   app.append(stage, hudRoot);
 
   const scene = new BoardScene(stage, rules.config.track, heroes);
-  bootStep('cena 3D');
+  bootStep('3D scene');
   await nextFrame();
   const sfx = new Sfx();
   const styleOf = (playerId: string) => {
@@ -51,20 +51,20 @@ async function main() {
   // ?q=media|alta|cinema fixes the starting quality; ?auto=0 disables automatic lowering.
   const params = new URLSearchParams(location.search);
   const startQuality = params.get('q');
-  if (startQuality === 'media' || startQuality === 'alta' || startQuality === 'cinema') scene.setQuality(startQuality);
+  if (startQuality === 'medium' || startQuality === 'high' || startQuality === 'cinema') scene.setQuality(startQuality);
   // Phones start light: smoother and easier on the battery. Q still raises it.
-  else if (matchMedia('(pointer: coarse)').matches) scene.setQuality('media');
+  else if (matchMedia('(pointer: coarse)').matches) scene.setQuality('medium');
   if (params.get('auto') === '0') scene.autoQuality = false;
 
-  const qualityLabel = { cinema: 'cinema', alta: 'alta', media: 'média' } as const;
-  /** Q cycles média → alta → cinema (cinema adds ambient occlusion and needs a strong GPU). */
+  const qualityLabel = { cinema: 'cinema', high: 'high', medium: 'medium' } as const;
+  /** Q cycles medium → high → cinema (cinema adds ambient occlusion and needs a strong GPU). */
   function toggleQuality() {
-    const next = ({ media: 'alta', alta: 'cinema', cinema: 'media' } as const)[scene.quality];
+    const next = ({ medium: 'high', high: 'cinema', cinema: 'medium' } as const)[scene.quality];
     scene.setQuality(next);
-    hud.flash(`Qualidade: ${qualityLabel[next]}`);
+    hud.flash(`Quality: ${qualityLabel[next]}`);
   }
   scene.onQualityChange = (q, automatic) => {
-    if (automatic) hud.flash(`Qualidade reduzida para ${qualityLabel[q]} para manter 60 fps.`);
+    if (automatic) hud.flash(`Quality lowered to ${qualityLabel[q]} to keep 60 fps.`);
   };
 
   const activityOf = (action: Action): HudView['activity'] =>
@@ -89,8 +89,8 @@ async function main() {
     const i = actorIndex(s);
     if (client.controls(i)) return null;
     const owner = client.room?.seats[i]?.owner;
-    if (owner === 'cpu') return 'computador';
-    return client.room?.devices.find((d) => d.id === owner)?.name ?? 'outro aparelho';
+    if (owner === 'cpu') return 'the computer';
+    return client.room?.devices.find((d) => d.id === owner)?.name ?? 'another device';
   }
 
   /** The id of the computer player who must act now, if any (online, only the host plays for it). */
@@ -125,7 +125,7 @@ async function main() {
     if (!byComputer && action.type !== 'restart' && computerToAct(state)) return;
     if (online) {
       if (sent) return;
-      if (action.type !== 'restart' && otherDeviceToAct(state)) return void hud.flash('Não é a sua vez.');
+      if (action.type !== 'restart' && otherDeviceToAct(state)) return void hud.flash('It\'s not your turn.');
       sent = true;
       client.act(action);
       hud.render(state, { busy: true, activity: activityOf(action), computer: byComputer });
@@ -210,7 +210,7 @@ async function main() {
     if (state) hud.render(state, view());
   };
   client.onConnection = (connected) => {
-    if (online) hud.flash(connected ? 'Conectado de novo.' : 'Sem conexão com a sala. Tentando de novo...');
+    if (online) hud.flash(connected ? 'Reconnected.' : 'Lost connection to the room. Trying again...');
   };
 
   function startRace(players: PlayerSetup[], boardId = rules.config.track.id) {
@@ -238,7 +238,7 @@ async function main() {
     if (busy) return;
     if (online) {
       if (client.isHost) client.backToLobby();
-      else hud.flash('Só quem criou a sala pode começar outra corrida.');
+      else hud.flash('Only the room\'s creator can start another race.');
       return;
     }
     clearTimeout(computerTimer);
@@ -251,7 +251,7 @@ async function main() {
   const portraits = renderPortraits(heroList, (heroId, url) => {
     picker.setPortrait(heroId, url);
     hud.refreshPortraits();
-    if (Object.keys(portraits).length === heroList.length) bootStep('retratos');
+    if (Object.keys(portraits).length === heroList.length) bootStep('portraits');
   });
   const hud = new Hud(hudRoot, rules, {
     roll: () => run({ type: 'roll', value: dice() }),
@@ -272,7 +272,7 @@ async function main() {
     const matches = options.map((o, i) => (o.targets.includes(playerId) ? i : -1)).filter((i) => i >= 0);
     // A click picks a target only when it names exactly one option (the slipper's choice of victim).
     if (matches.length === 1) run({ type: 'usePower', option: matches[0] });
-    else if (matches.length > 1) hud.flash('Escolha a troca nos botões abaixo.');
+    else if (matches.length > 1) hud.flash('Pick the swap with the buttons below.');
   };
 
   window.addEventListener('keydown', (e) => {
@@ -296,7 +296,7 @@ async function main() {
     if (e.key === 'Escape' && state.phase === 'choosingPower') return void run({ type: 'skipPower' });
     if (e.key === 'c' || e.key === 'C') return void scene.recenterCamera();
     if (e.key === 'q' || e.key === 'Q') return void toggleQuality();
-    if (e.key === 'm' || e.key === 'M') return void hud.flash(sfx.toggle() ? 'Som ligado' : 'Som desligado');
+    if (e.key === 'm' || e.key === 'M') return void hud.flash(sfx.toggle() ? 'Sound on' : 'Sound off');
     const n = Number(e.key);
     if (state.phase === 'choosingRoute' && n >= 1 && n <= state.routeOptions.length) {
       run({ type: 'chooseRoute', to: state.routeOptions[n - 1] });
@@ -309,9 +309,9 @@ async function main() {
   window.addEventListener('resize', fit);
   fit();
   picker.show();
-  bootStep('pronto');
-  // A shared link (?sala=CODE) opens straight into that room; a reload rejoins the room it was in.
-  const roomCode = params.get('sala');
+  bootStep('ready');
+  // A shared link (?room=CODE) opens straight into that room; a reload rejoins the room it was in.
+  const roomCode = params.get('room');
   if (roomCode) {
     picker.setMode('online');
     client.join(roomCode);
@@ -330,7 +330,7 @@ async function main() {
         get stats() { return scene.stats; },
         scene,
         start: (heroIds: string[], boardId?: string) => (picker.hide(),
-          startRace(heroIds.map((heroId, i) => ({ name: `Jogador ${i + 1}`, heroId })), boardId)),
+          startRace(heroIds.map((heroId, i) => ({ name: `Player ${i + 1}`, heroId })), boardId)),
       },
     });
   }

@@ -3,10 +3,10 @@ import { loopTrack } from './loop';
 
 /**
  * The four boards, all printed on the same loop of tiles:
- * - Volta Completa: one lap, plain spaces.
- * - Volta Maluca: one lap with special spaces.
- * - Duas Voltas: two laps, plain spaces.
- * - Duas Voltas Malucas: two laps with special spaces.
+ * - One Lap: one lap, plain spaces.
+ * - Crazy Lap: one lap with special spaces.
+ * - Two Laps: two laps, plain spaces.
+ * - Two Crazy Laps: two laps with special spaces.
  *
  * A second lap is just more spaces in the data: lap 2 reuses the tile positions of lap 1, so the
  * rules need nothing new (and the scene draws one tile per position).
@@ -52,14 +52,14 @@ function build(id: string, name: string, blurb: string, laps: 1 | 2, specials: b
 }
 
 export const boards: TrackDef[] = [
-  build('volta-completa', 'Volta Completa', 'Uma volta, casas normais.', 1, false),
-  build('volta-maluca', 'Volta Maluca', 'Uma volta com casas especiais.', 1, true),
-  build('duas-voltas', 'Duas Voltas', 'Duas voltas, casas normais.', 2, false),
-  build('duas-voltas-malucas', 'Duas Voltas Malucas', 'Duas voltas com casas especiais.', 2, true),
+  build('one-lap', 'One Lap', 'One lap, plain spaces.', 1, false),
+  build('crazy-lap', 'Crazy Lap', 'One lap with special spaces.', 1, true),
+  build('two-laps', 'Two Laps', 'Two laps, plain spaces.', 2, false),
+  build('two-crazy-laps', 'Two Crazy Laps', 'Two laps with special spaces.', 2, true),
 ];
 
 export const SPECIAL_LABEL: Record<SpecialKind, { name: string; text: string }> = {
-  boost: { name: 'Embalo', text: 'Avança 2 casas.' },
-  banana: { name: 'Casca de banana', text: 'Volta 2 casas.' },
-  again: { name: 'Jogue de novo', text: 'Quem para aqui com o próprio dado joga outra vez.' },
+  boost: { name: 'Boost', text: 'Move ahead 2 spaces.' },
+  banana: { name: 'Banana Peel', text: 'Go back 2 spaces.' },
+  again: { name: 'Roll Again', text: 'Stop here with your own roll and you play again.' },
 };

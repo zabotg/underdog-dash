@@ -51,7 +51,7 @@ export class Hud {
   private readonly actions = el('div', 'actions');
   private readonly toast = el('div', 'toast');
   private readonly victory = el('div', 'victory');
-  private readonly restartButton = el('button', 'tool', 'Reiniciar');
+  private readonly restartButton = el('button', 'tool', 'Restart');
   private readonly tools = el('div', 'tools');
   private readonly bar = el('section', 'action-bar');
   private restartArmed = false;
@@ -81,11 +81,11 @@ export class Hud {
     this.bar.setAttribute('aria-live', 'polite');
 
     this.restartButton.addEventListener('click', () => this.onRestartClick());
-    const change = el('button', 'tool', 'Nova corrida');
-    change.title = 'Escolher personagens e tabuleiro para uma nova corrida';
+    const change = el('button', 'tool', 'New race');
+    change.title = 'Choose characters and a board for a new race';
     change.addEventListener('click', () => handlers.changeCharacters());
-    const center = el('button', 'tool', 'Centralizar');
-    center.title = 'Voltar a câmera para a mesa inteira (tecla C)';
+    const center = el('button', 'tool', 'Recenter');
+    center.title = 'Bring the camera back to the whole table (C key)';
     center.addEventListener('click', () => handlers.recenter());
     this.tools.append(center, change, this.restartButton);
     this.toast.setAttribute('role', 'status');
@@ -125,12 +125,12 @@ export class Hud {
       const button = el('button', 'chip-face');
       button.type = 'button';
       button.setAttribute('aria-expanded', 'false');
-      button.setAttribute('aria-label', `J${i + 1}: ${hero.name}. Ver poderes`);
+      button.setAttribute('aria-label', `P${i + 1}: ${hero.name}. See powers`);
       const img = el('img');
       img.src = this.portraits[hero.id] ?? '';
       img.dataset.hero = hero.id;
       img.alt = '';
-      button.append(img, el('span', 'chip-seat', `J${i + 1}`));
+      button.append(img, el('span', 'chip-seat', `P${i + 1}`));
       const badge = el('span', 'chip-badge');
       const card = el('div', 'chip-card');
       card.id = `chip-card-${player.id}`;
@@ -182,8 +182,8 @@ export class Hud {
       chip.root.classList.toggle('winner', state.winner === player.id);
       chip.root.classList.toggle('skipping', player.skipTurns > 0);
       const laps = this.rules.config.track.laps ?? 1;
-      const lap = laps > 1 ? `Volta ${getNode(this.rules.config.track, player.nodeId).lap ?? 1}/${laps}` : '';
-      chip.badge.textContent = state.winner === player.id ? 'Venceu' : player.skipTurns > 0 ? 'Perde a vez' : lap;
+      const lap = laps > 1 ? `Lap ${getNode(this.rules.config.track, player.nodeId).lap ?? 1}/${laps}` : '';
+      chip.badge.textContent = state.winner === player.id ? 'Won' : player.skipTurns > 0 ? 'Loses a turn' : lap;
       chip.badge.hidden = chip.badge.textContent === '';
       this.fillCard(chip, state, i);
     });
@@ -197,9 +197,9 @@ export class Hud {
       this.heroArt.dataset.hero = hero.id;
       this.heroName.textContent = hero.name;
       const copied = current.copyOf ? this.rules.hero(current.copyOf).name : null;
-      const power = el('span', 'bar-power-name', copied ? `${ability.name} (copiando ${copied})` : ability.name);
+      const power = el('span', 'bar-power-name', copied ? `${ability.name} (copying ${copied})` : ability.name);
       this.heroPower.replaceChildren(power, powerTags(ability));
-      this.heroPower.title = `Ponto forte: ${ability.pro}\nPonto fraco: ${ability.con}`;
+      this.heroPower.title = `Strength: ${ability.pro}\nWeakness: ${ability.con}`;
     }
     const roll = state.turn.roll ?? state.lastRoll?.value ?? null;
     this.dieValue.textContent = roll === null ? '–' : String(roll);
@@ -224,18 +224,18 @@ export class Hud {
     const hero = this.rules.hero(player.heroId);
     const ability = this.rules.activeAbility(state, player.id);
     const notes: string[] = [];
-    if (state.setup[index]?.cpu) notes.push('Jogado pelo computador.');
-    if (player.copyOf) notes.push(`Copiando o poder de ${this.rules.hero(player.copyOf).name}.`);
-    if (hero.id === 'pressao' || player.copyOf === 'pressao') notes.push(`Pressão: ${player.charges} de ${BALANCE.pressureCharges}.`);
+    if (state.setup[index]?.cpu) notes.push('Played by the computer.');
+    if (player.copyOf) notes.push(`Copying ${this.rules.hero(player.copyOf).name}'s power.`);
+    if (hero.id === 'pressao' || player.copyOf === 'pressao') notes.push(`Pressure: ${player.charges} of ${BALANCE.pressureCharges}.`);
     const lap = getNode(this.rules.config.track, player.nodeId).lap ?? 1;
     const caught = player.caught.filter((m) => m.endsWith(`@${lap}`)).map((m) => this.label(state, m.split('@')[0]));
-    if (caught.length > 0) notes.push(`Já parou nesta volta: ${caught.join(', ')}.`);
-    if (player.skipTurns > 0) notes.push('Perde a próxima vez.');
+    if (caught.length > 0) notes.push(`Already stopped this lap: ${caught.join(', ')}.`);
+    if (player.skipTurns > 0) notes.push('Loses the next turn.');
     const key = `${ability.id}|${notes.join('|')}`;
     if (key === chip.key) return;
     chip.key = key;
     const head = el('div', 'chip-card-head');
-    head.append(el('strong', 'chip-card-name', `${hero.name} (J${index + 1})`));
+    head.append(el('strong', 'chip-card-name', `${hero.name} (P${index + 1})`));
     chip.status.textContent = notes.join(' ');
     chip.status.hidden = notes.length === 0;
     chip.card.replaceChildren(head, powerTags(ability), el('h3', 'chip-card-power', ability.name), proCon(ability), chip.status);
@@ -250,32 +250,32 @@ export class Hud {
 
   private label(state: GameState, playerId: string) {
     const i = state.players.findIndex((p) => p.id === playerId);
-    return `${this.rules.hero(state.players[i].heroId).name.split(' ')[0]} (J${i + 1})`;
+    return `${this.rules.hero(state.players[i].heroId).name.split(' ').at(-1)} (P${i + 1})`;
   }
 
   private promptText(state: GameState, view: HudView): string {
     const n = state.turn.remainingSteps;
-    if (view.busy && view.activity === 'roll') return 'Rolando o dado.';
-    if (view.busy && view.activity === 'power') return 'Poder em ação!';
-    if (view.busy && view.activity === 'move') return n === 1 ? 'Andando. Falta 1 casa.' : `Andando. Faltam ${n} casas.`;
-    if (state.phase === 'finished') return 'Fim de corrida.';
-    if (view.computer) return 'Computador pensando...';
-    if (view.waitingFor) return `Vez do ${view.waitingFor}.`;
-    if (state.phase === 'choosingRoute') return 'Escolha o caminho.';
+    if (view.busy && view.activity === 'roll') return 'Rolling the die.';
+    if (view.busy && view.activity === 'power') return 'Power in action!';
+    if (view.busy && view.activity === 'move') return n === 1 ? 'Moving. 1 space to go.' : `Moving. ${n} spaces to go.`;
+    if (state.phase === 'finished') return 'Race over.';
+    if (view.computer) return 'Computer thinking...';
+    if (view.waitingFor) return `Waiting for ${view.waitingFor}.`;
+    if (state.phase === 'choosingRoute') return 'Pick your path.';
     if (state.phase === 'choosingPower' && state.pending) {
-      return { slipper: 'Chinelada em quem?', magnet: 'Puxar os peões por perto?', remote: 'Trocar quem de lugar?' }[
+      return { slipper: 'Slap whom?', magnet: 'Pull the nearby pieces?', remote: 'Swap whom?' }[
         state.pending.abilityId
-      ] ?? 'Usar o poder?';
+      ] ?? 'Use the power?';
     }
     if (view.busy) return '';
-    return 'Sua vez.';
+    return 'Your turn.';
   }
 
   private optionLabel(state: GameState, pending: PendingPower, targets: string[]) {
     const names = targets.map((t) => this.label(state, t));
     if (pending.abilityId === 'slipper') return names[0];
-    if (pending.abilityId === 'remote') return `${names[0]} e ${names[1]}`;
-    if (pending.abilityId === 'magnet') return 'Puxar';
+    if (pending.abilityId === 'remote') return `${names[0]} and ${names[1]}`;
+    if (pending.abilityId === 'magnet') return 'Pull';
     return names.join(', ');
   }
 
@@ -289,7 +289,7 @@ export class Hud {
     if (state.phase === 'choosingRoute') {
       state.routeOptions.forEach((to, i) => {
         const b = el('button', 'secondary');
-        b.append(el('kbd', '', String(i + 1)), `${this.rules.stepsVia(state, to)} casas`);
+        b.append(el('kbd', '', String(i + 1)), `${this.rules.stepsVia(state, to)} spaces`);
         b.title = getNode(this.rules.config.track, to).id;
         b.disabled = view.busy;
         b.addEventListener('click', () => this.handlers.chooseRoute(to));
@@ -310,7 +310,7 @@ export class Hud {
         b.addEventListener('blur', () => this.handlers.previewPower(null));
         this.actions.append(b);
       });
-      const skip = el('button', 'secondary', 'Agora não');
+      const skip = el('button', 'secondary', 'Not now');
       skip.append(el('kbd', '', 'Esc'));
       skip.disabled = view.busy;
       skip.addEventListener('click', () => this.handlers.skipPower());
@@ -318,14 +318,14 @@ export class Hud {
       return;
     }
     if (state.phase === 'finished') {
-      const b = el('button', 'primary', 'Nova corrida');
+      const b = el('button', 'primary', 'Play again');
       b.append(el('kbd', '', 'Enter'));
       b.addEventListener('click', () => this.handlers.restart());
       this.actions.append(b);
       return;
     }
-    const roll = el('button', 'primary', 'Rolar dado');
-    roll.append(el('kbd', '', 'Espaço'));
+    const roll = el('button', 'primary', 'Roll die');
+    roll.append(el('kbd', '', 'Space'));
     roll.disabled = view.busy || state.phase !== 'awaitingRoll';
     roll.addEventListener('click', () => this.handlers.roll());
     this.actions.append(roll);
@@ -342,18 +342,18 @@ export class Hud {
     this.victory.style.setProperty('--hero', hero.color);
     const card = el('div', 'victory-card');
     card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-label', 'Resultado da corrida');
+    card.setAttribute('aria-label', 'Race result');
     const img = el('img', 'victory-portrait');
     img.src = this.portraits[hero.id] ?? '';
     img.alt = '';
-    const again = el('button', 'primary', 'Nova corrida');
+    const again = el('button', 'primary', 'Play again');
     again.addEventListener('click', () => this.handlers.restart());
-    const change = el('button', 'secondary', 'Personagens');
+    const change = el('button', 'secondary', 'Characters');
     change.addEventListener('click', () => this.handlers.changeCharacters());
     const buttons = el('div', 'victory-actions');
     buttons.append(again, change);
     const text = el('div', 'victory-text');
-    text.append(el('h2', '', `${hero.name} venceu!`), el('p', '', `J${index + 1}, na rodada ${state.round}.`), buttons);
+    text.append(el('h2', '', `${hero.name} wins!`), el('p', '', `P${index + 1}, in round ${state.round}.`), buttons);
     card.append(img, text);
     this.victory.replaceChildren(card);
     this.victory.hidden = false;
@@ -367,7 +367,7 @@ export class Hud {
       return;
     }
     this.restartArmed = true;
-    this.restartButton.textContent = 'Confirmar';
+    this.restartButton.textContent = 'Confirm';
     this.restartButton.classList.add('armed');
     this.restartTimer = window.setTimeout(() => this.disarmRestart(), 3000);
   }
@@ -375,7 +375,7 @@ export class Hud {
   private disarmRestart() {
     this.restartArmed = false;
     clearTimeout(this.restartTimer);
-    this.restartButton.textContent = 'Reiniciar';
+    this.restartButton.textContent = 'Restart';
     this.restartButton.classList.remove('armed');
   }
 }

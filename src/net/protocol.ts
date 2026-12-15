@@ -1,11 +1,11 @@
 import type { Action, GameEvent, GameState } from '../game/types';
 
 /**
- * Messages between the game and the room server (WebSocket at `/sala`). The server runs the rules:
+ * Messages between the game and the room server (WebSocket at `/room`). The server runs the rules:
  * devices send actions, the server rolls the die, applies them and sends everyone the result.
  */
 
-export const ROOM_PATH = '/sala';
+export const ROOM_PATH = '/room';
 
 /** One seat in the race: a character and who plays it (a device id, or the computer). */
 export interface Seat {

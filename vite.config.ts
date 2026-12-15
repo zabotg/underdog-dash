@@ -5,13 +5,13 @@ import { attachRooms } from './server/rooms.ts';
 /** Serves the game rooms (several devices in one race) from the same server as the game. */
 function rooms(): Plugin {
   return {
-    name: 'salas',
+    name: 'rooms',
     configureServer(server) {
       if (server.httpServer) attachRooms(server.httpServer as Server);
       // Start-up steps and errors sent by devices (see src/bootLog.ts), so a phone's problem shows here.
       server.hot.on('pdc:log', (data: { kind: string; text: string; ua: string; w: number; h: number; dpr: number }) => {
         const device = /iPhone|iPad|Android/i.exec(data.ua)?.[0] ?? 'PC';
-        server.config.logger.info(`[aparelho ${device} ${data.w}x${data.h}@${data.dpr}] ${data.kind}: ${data.text}\n  ${data.ua}`, { timestamp: true });
+        server.config.logger.info(`[device ${device} ${data.w}x${data.h}@${data.dpr}] ${data.kind}: ${data.text}\n  ${data.ua}`, { timestamp: true });
       });
     },
     configurePreviewServer(server) {

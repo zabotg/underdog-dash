@@ -44,9 +44,9 @@ export function spotKey(node: TrackNode) {
 }
 
 const SPECIAL_LOOK: Record<SpecialKind, { color: string; big: string; small: string }> = {
-  boost: { color: '#1FBF75', big: '+2', small: 'Embalo' },
+  boost: { color: '#1FBF75', big: '+2', small: 'Boost' },
   banana: { color: '#FFD23F', big: '−2', small: 'Banana' },
-  again: { color: '#8E5CF7', big: '↻', small: 'De novo' },
+  again: { color: '#8E5CF7', big: '↻', small: 'Again' },
 };
 
 /** A special space: a white ring, a big sign and its name underneath. */
@@ -203,7 +203,7 @@ export function buildBoard(track: TrackDef): BoardPieces {
       decal = specialLabel(node.special);
     } else if (node.kind === 'start') {
       color = '#4596F0';
-      decal = tileLabel('Largada', 62);
+      decal = tileLabel('Start', 62);
     } else if (node.kind === 'finish') {
       color = '#ffffff';
       const tex = checkerTexture().clone();

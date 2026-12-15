@@ -1,7 +1,7 @@
 import type { TrackDef } from '../types';
 
 /**
- * "Volta Completa": one loop of 31 spaces around a printed board. The race starts at the top
+ * "One Lap": one loop of 31 spaces around a printed board. The race starts at the top
  * left, runs right along the top, down the right side, back left along the bottom and ends at the
  * finish on the left side: 30 steps, roughly 8 turns each with a 1–6 die before powers
  * shake things up.
@@ -10,8 +10,8 @@ import type { TrackDef } from '../types';
  * board's open middle. Plain data: edit freely, `validateTrack` and the tests check the connections.
  */
 export const loopTrack: TrackDef = {
-  id: 'volta-completa',
-  name: 'Volta Completa',
+  id: 'one-lap',
+  name: 'One Lap',
   nodes: [
     { id: 'start', kind: 'start', pos: { x: -8.45, y: 0, z: -1.95 }, next: [{ to: 'c1' }] },
     { id: 'c1', kind: 'path', pos: { x: -7.15, y: 0, z: -1.95 }, next: [{ to: 'c2' }] },

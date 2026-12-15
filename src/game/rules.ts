@@ -508,7 +508,7 @@ export function createRules(config: RulesConfig): Rules {
     if (action.type === 'restart') {
       return { state: createGame(state.setup), events: [{ type: 'restarted' }] };
     }
-    if (state.phase === 'finished') return reject('A corrida acabou. Reinicie para jogar de novo.');
+    if (state.phase === 'finished') return reject('The race is over. Restart to play again.');
 
     const r = new Resolution(structuredClone(state));
     const d = r.d;
@@ -517,10 +517,10 @@ export function createRules(config: RulesConfig): Rules {
 
     switch (action.type) {
       case 'roll': {
-        if (state.phase === 'choosingPower') return reject('Decida antes se vai usar o poder.');
-        if (state.phase !== 'awaitingRoll') return reject('O dado já foi rolado neste turno.');
+        if (state.phase === 'choosingPower') return reject('First decide whether to use the power.');
+        if (state.phase !== 'awaitingRoll') return reject('The die was already rolled this turn.');
         if (!Number.isInteger(action.value) || action.value < 1 || action.value > dieFaces) {
-          return reject(`O dado deve dar um valor inteiro de 1 a ${dieFaces}.`);
+          return reject(`The die must show a whole number from 1 to ${dieFaces}.`);
         }
         d.turn = { ...freshTurn(), roll: action.value, remainingSteps: stepsFor(me, action.value), from: me.nodeId };
         d.lastRoll = { playerId: me.id, value: action.value };
@@ -536,29 +536,29 @@ export function createRules(config: RulesConfig): Rules {
         break;
       }
       case 'step': {
-        if (state.phase === 'choosingRoute') return reject('Escolha uma rota antes de continuar.');
-        if (state.phase !== 'moving') return reject('Não há movimento pendente.');
+        if (state.phase === 'choosingRoute') return reject('Pick a route before going on.');
+        if (state.phase !== 'moving') return reject('There is no move to finish.');
         r.step(availableExits(track, me.nodeId)[0]);
         break;
       }
       case 'chooseRoute': {
-        if (state.phase !== 'choosingRoute') return reject('Não há rota para escolher agora.');
-        if (!state.routeOptions.includes(action.to)) return reject('Essa rota não está disponível.');
+        if (state.phase !== 'choosingRoute') return reject('There is no route to pick now.');
+        if (!state.routeOptions.includes(action.to)) return reject('That route is not available.');
         r.step(action.to);
         break;
       }
       case 'usePower': {
         const pending = d.pending;
-        if (state.phase !== 'choosingPower' || !pending) return reject('Não há poder para usar agora.');
+        if (state.phase !== 'choosingPower' || !pending) return reject('There is no power to use now.');
         const option = pending.options[action.option];
-        if (!option) return reject('Essa opção do poder não existe.');
+        if (!option) return reject('That power option does not exist.');
         def.resolve?.(r.engine(), option);
         r.afterDecision(pending.stage);
         break;
       }
       case 'skipPower': {
         const pending = d.pending;
-        if (state.phase !== 'choosingPower' || !pending) return reject('Não há poder para recusar agora.');
+        if (state.phase !== 'choosingPower' || !pending) return reject('There is no power to turn down now.');
         r.events.push({ type: 'powerSkipped', playerId: me.id, abilityId: pending.abilityId });
         r.afterDecision(pending.stage);
         break;

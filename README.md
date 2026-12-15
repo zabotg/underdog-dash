@@ -1,107 +1,106 @@
 # Desgovernados
 
-Corrida de tabuleiro em 3D para navegador, no computador e no celular. De 2 a 6 personagens disputam quem chega primeiro, e cada um tem um poder com um ponto forte e um ponto fraco.
+A 3D board race for the browser, on computers and phones. Two to six characters race to the finish, and each one has a power with a strength and a weakness.
 
-## Como rodar no computador
+## Running it on a computer
 
-Você precisa do [Node.js](https://nodejs.org) 22 ou mais novo.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Abra o endereço que aparece no terminal, normalmente <http://localhost:5173>.
+Open the address the terminal prints, usually <http://localhost:5173>.
 
-Para jogar sem esperar, sobretudo no celular, use a versão de produção. Ela carrega bem mais rápido que a de desenvolvimento:
+To play without waiting, especially on a phone, use the production build. It loads much faster than the development server:
 
 ```sh
-npm run jogar
+npm run play
 ```
 
-Ela fica em <http://localhost:4173>, e na rede, no mesmo IP com a porta 4173.
+It runs at <http://localhost:4173>, and on your network at the same IP with port 4173.
 
-## Como jogar pelo celular
+## Playing on a phone
 
-O celular precisa estar na mesma rede Wi-Fi que o computador que roda o jogo.
+The phone must be on the same Wi-Fi network as the computer running the game.
 
-1. No computador, rode `npm run dev` ou `npm run jogar`. Os dois já ficam abertos para a rede.
-2. O terminal mostra uma linha `Network`, por exemplo `http://192.168.0.4:5173/`. Abra esse endereço no navegador do celular.
-3. Se o macOS perguntar se o Node pode aceitar conexões de entrada, permita. Sem isso o celular não acha o jogo.
+1. On the computer, run `npm run dev` or `npm run play`. Both are already open to the network.
+2. The terminal prints a `Network` line, for example `http://192.168.0.4:5173/`. Open that address in the phone's browser.
+3. If macOS asks whether Node may accept incoming connections, allow it. Without that, the phone can't find the game.
 
-Se nada abrir no celular, confira se os dois aparelhos estão na mesma rede. Redes de visitantes e algumas redes corporativas bloqueiam a conexão entre aparelhos.
+If nothing loads on the phone, check that both devices are on the same network. Guest networks and some corporate networks block connections between devices.
 
-## Modos de jogo
+## Game modes
 
-A tela inicial pergunta uma coisa de cada vez: primeiro o modo, depois o tabuleiro, por fim os personagens. O botão **Voltar** (ou Esc) volta um passo.
+The start screen asks one thing at a time: first the mode, then the board, and last the characters. The **Back** button (or Esc) goes back one step.
 
-- **Sozinho:** você escolhe o seu personagem, depois os adversários, e o computador joga com eles.
-- **Local:** todos jogam no mesmo aparelho, um de cada vez.
-- **Online:** cada pessoa joga no próprio celular ou computador.
-  1. Em um aparelho, toque em **Online** e em **Criar sala**. Aparece um código de 4 letras e um link.
-  2. Nos outros aparelhos, abra o link ou toque em **Online** e digite o código.
-  3. Cada aparelho escolhe os seus personagens. Quem criou a sala escolhe o tabuleiro, pode pôr personagens do computador e começa a corrida.
-  4. Na corrida, cada aparelho só joga na vez dos seus personagens. O dado é rolado pelo servidor, e todo mundo vê a mesma corrida.
+- **Solo:** you pick your character, then the rivals, and the computer plays them.
+- **Local:** everyone plays on the same device, taking turns.
+- **Online:** each person plays on their own phone or computer.
+  1. On one device, tap **Online**, then **Create room**. A 4-letter code and a link appear.
+  2. On the other devices, open the link, or tap **Online** and type the code.
+  3. Each device picks its own characters. The room's creator picks the board, can add computer players, and starts the race.
+  4. During the race, each device plays only on its own characters' turns. The server rolls the die, and everyone sees the same race.
 
-  Todos os aparelhos precisam abrir o mesmo endereço, com o mesmo IP e a mesma porta. Cada servidor tem as suas próprias salas.
+  All devices must open the same address, with the same IP and the same port. Each server has its own rooms.
 
-## Tabuleiros
+## Boards
 
-| Tabuleiro | Como é |
+| Board | What it is |
 |---|---|
-| Volta Completa | Uma volta, casas normais. |
-| Volta Maluca | Uma volta com casas especiais. |
-| Duas Voltas | Duas voltas, casas normais. |
-| Duas Voltas Malucas | Duas voltas com casas especiais. |
+| One Lap | One lap, plain spaces. |
+| Crazy Lap | One lap with special spaces. |
+| Two Laps | Two laps, plain spaces. |
+| Two Crazy Laps | Two laps with special spaces. |
 
-As casas especiais são **Embalo** (anda 2 casas), **Casca de banana** (volta 2 casas) e **Jogue de novo** (quem para nela com o próprio dado joga outra vez).
+The special spaces are **Boost** (move ahead 2 spaces), **Banana Peel** (go back 2 spaces) and **Roll Again** (stop there with your own roll and you play again).
 
-## Controles
+## Controls
 
-| Ação | Computador | Celular |
+| Action | Computer | Phone |
 |---|---|---|
-| Rolar o dado | Espaço, Enter ou o botão **Rolar dado** | Botão **Rolar dado** |
-| Ver o poder de um personagem | Passar o mouse sobre o retrato no topo | Tocar no retrato no topo |
-| Escolher uma opção de poder | Teclas 1, 2, 3… ou os botões | Botões |
-| Não usar um poder | Esc | Botão |
-| Girar a câmera | Arrastar com o botão esquerdo | Girar dois dedos |
-| Mover a câmera | Arrastar com o botão direito | Arrastar com um dedo |
-| Zoom | Roda do mouse | Pinça, aproximando onde estão os dedos |
-| Centralizar a câmera | C ou o botão **Centralizar** | Botão **Centralizar** |
-| Qualidade gráfica (média, alta, cinema) | Q | |
-| Ligar ou desligar o som | M | |
+| Roll the die | Space, Enter or the **Roll die** button | **Roll die** button |
+| See a character's power | Hover over its portrait at the top | Tap its portrait at the top |
+| Pick a power option | Keys 1, 2, 3… or the buttons | Buttons |
+| Skip a power | Esc | Button |
+| Rotate the camera | Drag with the left button | Twist two fingers |
+| Move the camera | Drag with the right button | Drag with one finger |
+| Zoom | Mouse wheel | Pinch, zooming toward your fingers |
+| Recenter the camera | C or the **Recenter** button | **Recenter** button |
+| Graphics quality (medium, high, cinema) | Q | |
+| Sound on or off | M | |
 
-Para forçar uma qualidade ao abrir, use `?q=media`, `?q=alta` ou `?q=cinema` no endereço. O jogo também baixa a qualidade sozinho se ficar lento, a menos que o endereço tenha `?auto=0`.
+To force a quality on load, add `?q=medium`, `?q=high` or `?q=cinema` to the address. The game also lowers the quality on its own if it runs slowly, unless the address has `?auto=0`.
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Abre o jogo para desenvolver, já aberto para outros aparelhos da rede. |
-| `npm run jogar` | Gera o build de produção e serve na porta 4173. É a forma mais rápida de jogar, com as salas online. |
-| `npm test` | Verifica as regras da partida. |
-| `npm run build` | Gera o build de produção em `dist/`. |
-| `npm run balance -- <corridas> <semente> <tabuleiro>` | Simula corridas entre personagens sorteados e mostra quanto cada um vence comparado com a parte justa. |
+| `npm run dev` | Starts the development server, already open to other devices on the network. |
+| `npm run play` | Builds for production and serves it on port 4173. The fastest way to play, with online rooms. |
+| `npm test` | Checks the race rules. |
+| `npm run build` | Builds for production into `dist/`. |
+| `npm run balance -- <races> <seed> <board>` | Simulates races between random line-ups and shows how often each character wins compared with its fair share. |
 
-Exemplo de simulação: `npm run balance -- 4000 1 duas-voltas-malucas`. Os tabuleiros são `volta-completa`, `volta-maluca`, `duas-voltas` e `duas-voltas-malucas`.
+Example simulation: `npm run balance -- 4000 1 two-crazy-laps`. The boards are `one-lap`, `crazy-lap`, `two-laps` and `two-crazy-laps`.
 
-## Equilíbrio dos personagens
+## Character balance
 
-Os números dos poderes ficam em `BALANCE`, em `src/game/abilities.ts`, e foram ajustados com milhares de corridas simuladas em cada tabuleiro. Na última rodada, com 8.000 corridas por tabuleiro, todo personagem venceu entre 0,83 e 1,18 vez a sua parte justa (1,00 é exatamente justo). Ao mudar um poder, rode `npm run balance` nos quatro tabuleiros.
+The power numbers live in `BALANCE`, in `src/game/abilities.ts`, and were tuned with thousands of simulated races on each board. In the last run, with 8,000 races per board, every character won between 0.83 and 1.18 times its fair share (1.00 is exactly fair). When you change a power, run `npm run balance` on all four boards.
 
-## Como o projeto é organizado
+## Project layout
 
-| Pasta | O que tem |
+| Folder | What's in it |
 |---|---|
-| `src/game/` | Regras da partida em TypeScript puro: tabuleiros, personagens, poderes e o jogador do computador. |
-| `src/scene/` | Cena 3D com Three.js: mesa, cômodo, tabuleiro, miniaturas e animações. |
-| `src/ui/` | Tela inicial e informações da corrida, em HTML e CSS. |
-| `src/audio/` | Efeitos sonoros. |
-| `src/net/` e `server/` | Salas online: o servidor roda dentro do servidor do Vite e aplica as regras. |
-| `scripts/balance.ts` | Simulação de equilíbrio. |
-| `public/sfx/` | Sons gravados, com a licença em `LICENSE.txt`. |
+| `src/game/` | Race rules in plain TypeScript: boards, characters, powers and the computer player. |
+| `src/scene/` | 3D scene with Three.js: table, room, board, miniatures and animations. |
+| `src/ui/` | Start screen and race information, in HTML and CSS. |
+| `src/audio/` | Sound effects. |
+| `src/net/` and `server/` | Online rooms: the room server runs inside Vite's server and applies the rules. |
+| `scripts/balance.ts` | Balance simulation. |
+| `public/sfx/` | Recorded sounds, with their license in `LICENSE.txt`. |
 
-## Créditos
+## Credits
 
-Os sons gravados vêm dos pacotes de áudio da [Kenney](https://kenney.nl), sob licença CC0. A lista completa está em `public/sfx/LICENSE.txt`.
-# underdog-dash
+The recorded sounds come from [Kenney](https://kenney.nl)'s audio packs, under the CC0 license. The full list is in `public/sfx/LICENSE.txt`.

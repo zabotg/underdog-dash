@@ -6,9 +6,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-/** cinema: ambient occlusion at up to 1.5x pixel ratio; alta: 1.25x; media: 1x with lighter bloom. */
-export type Quality = 'cinema' | 'alta' | 'media';
-export const QUALITY_ORDER: Quality[] = ['cinema', 'alta', 'media'];
+/** cinema: ambient occlusion at up to 1.5x pixel ratio; high: 1.25x; medium: 1x with lighter bloom. */
+export type Quality = 'cinema' | 'high' | 'medium';
+export const QUALITY_ORDER: Quality[] = ['cinema', 'high', 'medium'];
 
 /** Vignette and a gentle warm grade, applied in linear space before tone mapping. */
 const GradeShader = {
@@ -44,7 +44,7 @@ export class PostFX {
   private readonly gtao: GTAOPass;
   private readonly bloom: UnrealBloomPass;
   private readonly renderer: THREE.WebGLRenderer;
-  private quality: Quality = 'alta';
+  private quality: Quality = 'high';
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
     this.renderer = renderer;
@@ -74,14 +74,14 @@ export class PostFX {
   setQuality(q: Quality) {
     this.quality = q;
     this.gtao.enabled = q === 'cinema';
-    this.bloom.strength = q === 'media' ? 0.4 : 0.55;
+    this.bloom.strength = q === 'medium' ? 0.4 : 0.55;
     this.resize();
   }
 
   resize() {
     const size = this.renderer.getSize(new THREE.Vector2());
     const dpr = window.devicePixelRatio || 1;
-    const ratio = Math.min(dpr, { media: 1, alta: 1.25, cinema: 1.5 }[this.quality]);
+    const ratio = Math.min(dpr, { medium: 1, high: 1.25, cinema: 1.5 }[this.quality]);
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(size.x, size.y, false);
     this.composer.setPixelRatio(ratio);

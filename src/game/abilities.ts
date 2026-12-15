@@ -65,8 +65,8 @@ export const abilities: Record<string, AbilityDef> = {
     name: 'Strike',
     kind: 'automatic',
     faces: [6, 1],
-    pro: 'Com 6, amassa quem cruzar: cada atingido perde a próxima vez.',
-    con: 'Com 1, tomba e não sai do lugar.',
+    pro: 'With a 6, it flattens everyone it rolls over: each one hit loses their next turn.',
+    con: 'With a 1, it tips over and stays put.',
     onEnter(e, nodeId) {
       if (e.roll !== 6) return;
       for (const target of e.othersAt(nodeId)) e.strike(target.id);
@@ -80,10 +80,10 @@ export const abilities: Record<string, AbilityDef> = {
 
   slipper: {
     id: 'slipper',
-    name: 'Chinelada',
+    name: 'Slap!',
     kind: 'optional',
-    pro: 'Se terminar numa casa ocupada, pode dar uma chinelada num peão dali e mandá-lo duas casas para trás.',
-    con: 'É leve: todo empurrão para trás contra ele vale uma casa a mais.',
+    pro: 'If it ends on an occupied space, it can slap a piece there and send it two spaces back.',
+    con: 'Lightweight: every push back against it sends it one space further.',
     pushedFurther: 1,
     afterMove(e) {
       return e.othersAt(e.me.nodeId).map((p) => ({ targets: [p.id] }));
@@ -95,11 +95,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   slippery: {
     id: 'slippery',
-    name: 'Escorregadio',
+    name: 'Slippery',
     kind: 'passive',
     faces: [5, 6],
-    pro: 'Quando um poder o manda para trás, escorrega a mesma distância para frente. Uma vez por rodada, quem para na casa dele o faz escorregar uma casa para frente.',
-    con: 'Não sabe frear: com 5 ou 6, escorrega para fora da pista e anda uma casa a menos.',
+    pro: 'When a power sends it back, it slides the same distance forward instead. Once per round, anyone who stops on its space makes it slide one space forward.',
+    con: 'Can\'t brake: with a 5 or 6, it skids off the track and moves one space less.',
     slidesWhenPushed: true,
     adjustSteps: (roll) => (roll >= 5 ? roll - 1 : roll),
     onOtherLands(e) {
@@ -112,11 +112,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   magnet: {
     id: 'magnet',
-    name: 'Atração',
+    name: 'Pull',
     kind: 'optional',
     faces: [1, 2, 3, 6],
-    pro: 'Com 1, 2 ou 3, antes de andar, pode puxar para a sua casa todo peão a até quatro casas.',
-    con: 'Com 6, gruda na geladeira e anda só 5.',
+    pro: 'With a 1, 2 or 3, before moving, it can pull every piece within four spaces onto its own space.',
+    con: 'With a 6, it sticks to the fridge and moves only 5.',
     adjustSteps: (roll) => (roll === 6 ? BALANCE.magnetSix : roll),
     beforeMove(e) {
       if (e.roll > 3) return;
@@ -130,11 +130,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   beans: {
     id: 'beans',
-    name: 'Poça de feijão',
+    name: 'Bean Puddle',
     kind: 'automatic',
     faces: [1, 2, 3, 4],
-    pro: 'Com 1, 2, 3 ou 4, deixa uma poça de feijão na casa de onde saiu. O primeiro que cair nela escorrega seis casas para trás.',
-    con: 'Escorrega no próprio feijão como todo mundo.',
+    pro: 'With a 1, 2, 3 or 4, it leaves a bean puddle on the space it left. The first piece to land in it slides six spaces back.',
+    con: 'Slips on its own beans like everyone else.',
     beforeMove(e) {
       if (e.roll <= 4) e.placePuddle(e.me.nodeId);
     },
@@ -142,11 +142,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   remote: {
     id: 'remote',
-    name: 'Trocar de canal',
+    name: 'Change Channel',
     kind: 'optional',
     faces: [5, 1],
-    pro: 'Com 5, depois de andar, pode trocar de lugar dois peões, ele incluído, que estejam a até cinco casas um do outro.',
-    con: 'Com 1, a pilha acaba e ele não anda.',
+    pro: 'With a 5, after moving, it can swap two pieces (itself included) that are within five spaces of each other.',
+    con: 'With a 1, the battery dies and it doesn\'t move.',
     beforeMove(e) {
       if (e.roll !== 1) return;
       e.emit({ type: 'quirk', playerId: e.me.id, quirk: 'battery' });
@@ -173,11 +173,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   fetch: {
     id: 'fetch',
-    name: 'Vai buscar!',
+    name: 'Fetch!',
     kind: 'automatic',
     faces: [1],
-    pro: 'Com 1, corre até duas casas atrás do líder, no máximo quatro casas.',
-    con: 'Se já estiver em primeiro e tirar 1, corre atrás do próprio rabo e não anda.',
+    pro: 'With a 1, it runs up to two spaces behind the leader, four spaces at most.',
+    con: 'If it\'s already in first and rolls a 1, it chases its own tail and doesn\'t move.',
     beforeMove(e) {
       if (e.roll !== 1) return;
       const mine = e.toFinish(e.me.nodeId);
@@ -202,10 +202,10 @@ export const abilities: Record<string, AbilityDef> = {
 
   cone: {
     id: 'cone',
-    name: 'Via interditada',
+    name: 'Road Closed',
     kind: 'passive',
-    pro: 'Em cada volta, a primeira vez que cada adversário tenta passar por ele, para na casa dele, e o Conélio sai voando até duas casas para frente com as casas que sobraram.',
-    con: 'Cone não corre: nunca anda mais que quatro casas. E só interdita a via uma vez por volta para cada adversário.',
+    pro: 'Each lap, the first time each rival tries to pass it, the rival stops on its space and Conelius flies up to two spaces forward with the leftover steps.',
+    con: 'Cones don\'t run: it never moves more than four spaces. And it closes the road only once per lap for each rival.',
     adjustSteps: (roll) => Math.min(roll, BALANCE.coneMax),
     onOtherStep(e, moverId) {
       const left = e.state.turn.remainingSteps;
@@ -220,10 +220,10 @@ export const abilities: Record<string, AbilityDef> = {
 
   popcorn: {
     id: 'popcorn',
-    name: 'Estourei!',
+    name: 'Pop!',
     kind: 'passive',
-    pro: 'Quando outro jogador tira 6 e ela não está na frente de todos, pula uma casa na hora (uma vez por rodada).',
-    con: 'Assustada: na primeira vez da rodada que alguém para na casa dela, pula uma casa para trás.',
+    pro: 'When another player rolls a 6 and it isn\'t ahead of everyone, it hops one space right away (once per round).',
+    con: 'Jumpy: the first time each round someone stops on its space, it hops one space back.',
     onAnyRoll(e, rollerId, value) {
       if (value !== 6 || rollerId === e.me.id || e.me.usedRound === e.state.round) return;
       const mine = e.toFinish(e.me.nodeId);
@@ -243,11 +243,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   cart: {
     id: 'cart',
-    name: 'Sem freio',
+    name: 'No Brakes',
     kind: 'automatic',
     faces: [5, 6, 1],
-    pro: 'Com 5 ou 6, anda duas casas a mais e recolhe quem estiver no caminho. Ao frear, arremessa todos duas casas à frente, tontos: perdem a próxima vez.',
-    con: 'Com 1, a rodinha trava e ele não anda.',
+    pro: 'With a 5 or 6, it moves two extra spaces and scoops up everyone in its way. When it stops, it throws them two spaces ahead, dizzy: they lose their next turn.',
+    con: 'With a 1, a wheel jams and it doesn\'t move.',
     adjustSteps: (roll) => (roll >= 5 ? roll + BALANCE.cartOvershoot : roll),
     beforeMove(e) {
       if (e.roll !== 1) return;
@@ -269,11 +269,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   accordion: {
     id: 'accordion',
-    name: 'Aperta que vai',
+    name: 'Squeeze Box',
     kind: 'optional',
     faces: [2, 5, 6],
-    pro: 'Com 2, depois de andar, pode puxar todos duas casas para perto dela. Com 5, pode afastar todos duas casas; quem estiver na casa dela volta.',
-    con: 'O fole pesa: com 6, anda só 5.',
+    pro: 'With a 2, after moving, it can pull everyone two spaces closer. With a 5, it can push everyone two spaces away; anyone on its space goes back.',
+    con: 'The bellows are heavy: with a 6, it moves only 5.',
     adjustSteps: heavySix,
     afterMove(e) {
       if (e.roll !== 2 && e.roll !== 5) return;
@@ -305,17 +305,17 @@ export const abilities: Record<string, AbilityDef> = {
     id: 'scream',
     name: 'AAAAAAAAA!',
     kind: 'passive',
-    pro: 'Quem a empurra para trás ou a amassa volta três casas quando terminar a jogada.',
-    con: 'Ela sofre o golpe mesmo assim.',
+    pro: 'Whoever pushes it back or flattens it goes back three spaces when their move ends.',
+    con: 'It still takes the hit.',
     screams: true,
   },
 
   pressure: {
     id: 'pressure',
-    name: 'Vai explodir!',
+    name: 'Gonna Blow!',
     kind: 'passive',
-    pro: 'Cada rodada em que alguém passa por ela vale uma carga. Com quatro cargas, dispara quatro casas, e quem estava ao lado dela volta duas.',
-    con: 'Depois de explodir, fica sem pressão e perde a próxima vez.',
+    pro: 'Each round someone passes it adds a charge. At four charges, it blasts four spaces ahead, and anyone next to it goes back two.',
+    con: 'After blowing, it runs out of steam and loses its next turn.',
     onPassed(e) {
       // At most one charge per round, however many pieces go past.
       if (e.me.usedRound === e.state.round) return;
@@ -336,11 +336,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   rewind: {
     id: 'rewind',
-    name: 'Rebobinar',
+    name: 'Rewind',
     kind: 'automatic',
     faces: [1, 6],
-    pro: 'Com 1, todo mundo volta para onde estava no começo da rodada, e depois ela anda a sua casa.',
-    con: 'A fita enrosca: com 6, anda só 5.',
+    pro: 'With a 1, everyone goes back to where they were at the start of the round, then it moves its one space.',
+    con: 'The tape tangles: with a 6, it moves only 5.',
     adjustSteps: heavySix,
     beforeMove(e) {
       if (e.roll === 1) e.rewind();
@@ -351,10 +351,10 @@ export const abilities: Record<string, AbilityDef> = {
     id: 'spring',
     name: 'Boing!',
     kind: 'passive',
-    pro: 'Quando termina numa casa ocupada, quica uma casa para frente.',
-    con: 'Quem termina na casa dela, até empurrado, é lançado duas casas para frente.',
+    pro: 'When it ends on an occupied space, it bounces one space forward.',
+    con: 'Anyone who ends on its space, even when pushed there, is launched two spaces forward.',
     onOtherLands(e, landerId) {
-      // Two springs (the Mola and a Papagaio copying her) would bounce each other forever.
+      // Two springs (the spring and a parrot copying her) would bounce each other forever.
       const lander = e.player(landerId);
       if (lander.heroId === 'mola' || lander.copyOf === 'mola') return;
       e.emit({ type: 'boinged', playerId: e.me.id, targetId: landerId });
@@ -369,11 +369,11 @@ export const abilities: Record<string, AbilityDef> = {
 
   wobble: {
     id: 'wobble',
-    name: 'Cai, levanta e cai',
+    name: 'Up and Down',
     kind: 'passive',
     faces: [1],
-    pro: 'Nunca fica amassado. Se a jogada termina numa casa ocupada, tomba até a próxima casa vazia.',
-    con: 'Com 1, cai sentado e não sai do lugar.',
+    pro: 'It can\'t be flattened. If its move ends on an occupied space, it tips over to the next empty space.',
+    con: 'With a 1, it falls on its bottom and stays put.',
     unsquashable: true,
     beforeMove(e) {
       if (e.roll !== 1) return;
@@ -395,19 +395,19 @@ export const abilities: Record<string, AbilityDef> = {
 
   copy: {
     id: 'copy',
-    name: 'Fofoca',
+    name: 'Gossip',
     kind: 'passive',
-    pro: 'Repete o poder de quem jogou logo antes dele, até a próxima vez dele.',
-    con: 'Não escolhe quem copiar e copia a desvantagem também. Sem ninguém para copiar, não tem poder.',
+    pro: 'It repeats the power of whoever played just before it, until its next turn.',
+    con: 'It can\'t choose whom to copy, and it copies the weakness too. With no one to copy, it has no power.',
     copies: true,
   },
 
   slime: {
     id: 'slime',
-    name: 'Rastro de gosma',
+    name: 'Slime Trail',
     kind: 'passive',
-    pro: 'Deixa gosma nas duas últimas casas por onde passou. Quem parar na gosma fica grudado e perde a próxima vez.',
-    con: 'Lerda: nunca anda mais que cinco casas.',
+    pro: 'It leaves slime on the last two spaces it crossed. Anyone who stops on the slime gets stuck and loses their next turn.',
+    con: 'Sluggish: it never moves more than five spaces.',
     adjustSteps: (roll) => Math.min(roll, BALANCE.snailMax),
     onStop(e) {
       const turn = e.state.turn;

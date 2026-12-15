@@ -60,7 +60,7 @@ function lanLinks(server: Server, code: string) {
     .flat()
     .filter((n) => n && n.family === 'IPv4' && !n.internal && !n.address.startsWith('169.254.'))
     .map((n) => n!.address);
-  return ips.map((ip) => `http://${ip}:${port}/?sala=${code}`);
+  return ips.map((ip) => `http://${ip}:${port}/?room=${code}`);
 }
 
 export function attachRooms(server: Server) {
@@ -120,8 +120,8 @@ export function attachRooms(server: Server) {
   };
 
   const play = (room: Room, deviceId: string, action: Action) => {
-    if (!room.game) return 'A corrida ainda não começou.';
-    if (!mayAct(room, deviceId, action)) return action.type === 'restart' ? 'Só quem criou a sala pode reiniciar.' : 'Não é a sua vez.';
+    if (!room.game) return 'The race hasn\'t started yet.';
+    if (!mayAct(room, deviceId, action)) return action.type === 'restart' ? 'Only the room\'s creator can restart.' : 'It\'s not your turn.';
     // The server rolls: a device cannot choose its own number.
     const real: Action = action.type === 'roll' ? { type: 'roll', value: 1 + Math.floor(Math.random() * 6) } : action;
     let result = room.rules.reduce(room.game, real);
@@ -160,7 +160,7 @@ export function attachRooms(server: Server) {
         else send(socket, { t: 'room', room: null, you: id });
         return;
       }
-      if (!device) return fail('Conexão ainda não identificada.');
+      if (!device) return fail('Connection not identified yet.');
       const me = device;
       const room = rooms.get(roomOfDevice.get(me.id) ?? '');
 
@@ -179,21 +179,21 @@ export function attachRooms(server: Server) {
             emptySince: null,
           };
           rooms.set(code, created);
-          console.log(`[sala] ${code} criada por ${me.name}`);
+          console.log(`[room] ${code} created by ${me.name}`);
           enter(created, me);
           return;
         }
         case 'join': {
           const target = rooms.get(String(message.code).toUpperCase().trim());
           if (!target) {
-            console.log(`[sala] ${me.name} tentou entrar em ${String(message.code).toUpperCase()}, que não existe neste servidor`);
-            return fail('Sala não encontrada. Confira o código e se os dois aparelhos abriram o mesmo endereço.');
+            console.log(`[room] ${me.name} tried to join ${String(message.code).toUpperCase()}, which doesn't exist on this server`);
+            return fail('Room not found. Check the code, and that both devices opened the same address.');
           }
           // Two devices with the same name are told apart by a number.
           const names = new Set([...target.devices.values()].filter((d) => d.id !== me.id).map((d) => d.name));
           const base = me.name.replace(/ \d+$/, '');
           for (let n = 2; names.has(me.name); n++) me.name = `${base} ${n}`;
-          console.log(`[sala] ${me.name} entrou em ${target.code}`);
+          console.log(`[room] ${me.name} joined ${target.code}`);
           enter(target, me);
           return;
         }
@@ -203,19 +203,19 @@ export function attachRooms(server: Server) {
           return;
       }
 
-      if (!room) return fail('Você não está em uma sala.');
+      if (!room) return fail('You are not in a room.');
       const isHost = room.hostId === me.id;
       switch (message.t) {
         case 'pick': {
-          if (room.game) return fail('A corrida já começou.');
+          if (room.game) return fail('The race has already started.');
           const i = room.seats.findIndex((s) => s.heroId === message.heroId);
           if (i >= 0) {
             const seat = room.seats[i];
-            if (seat.owner !== me.id && !(seat.owner === 'cpu' && isHost)) return fail('Outro aparelho já escolheu esse personagem.');
+            if (seat.owner !== me.id && !(seat.owner === 'cpu' && isHost)) return fail('Another device already picked that character.');
             room.seats.splice(i, 1);
           } else {
             if (!room.rules.config.heroes[message.heroId]) return;
-            if (room.seats.length >= MAX_PLAYERS) return fail(`A corrida já tem ${MAX_PLAYERS} personagens.`);
+            if (room.seats.length >= MAX_PLAYERS) return fail(`The race already has ${MAX_PLAYERS} characters.`);
             room.seats.push({ heroId: message.heroId, owner: me.id });
           }
           broadcastRoom(room);
@@ -239,10 +239,10 @@ export function attachRooms(server: Server) {
           return;
         }
         case 'start': {
-          if (!isHost) return fail('Só quem criou a sala pode começar.');
-          if (room.seats.length < MIN_PLAYERS) return fail(`Escolham pelo menos ${MIN_PLAYERS} personagens.`);
+          if (!isHost) return fail('Only the room\'s creator can start.');
+          if (room.seats.length < MIN_PLAYERS) return fail(`Pick at least ${MIN_PLAYERS} characters.`);
           room.game = room.rules.createGame(
-            room.seats.map((s, i) => ({ name: `Jogador ${i + 1}`, heroId: s.heroId, cpu: s.owner === 'cpu' })),
+            room.seats.map((s, i) => ({ name: `Player ${i + 1}`, heroId: s.heroId, cpu: s.owner === 'cpu' })),
           );
           const roomInfo = info(room);
           for (const d of room.devices.values()) send(d.socket, { t: 'started', room: roomInfo, state: room.game });
@@ -254,7 +254,7 @@ export function attachRooms(server: Server) {
           return;
         }
         case 'backToLobby': {
-          if (!isHost) return fail('Só quem criou a sala pode começar outra corrida.');
+          if (!isHost) return fail('Only the room\'s creator can start another race.');
           room.game = null;
           // Seats of devices that left during the race go away now.
           room.seats = room.seats.filter((s) => s.owner === 'cpu' || room.devices.has(s.owner));

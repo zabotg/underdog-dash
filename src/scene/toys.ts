@@ -74,7 +74,7 @@ const dog: Builder = (hero) => {
   return shadowed(g);
 };
 
-/** Conélio: a scuffed PVC traffic cone with retroreflective bands and wide, scared eyes. */
+/** Conelius: a scuffed PVC traffic cone with retroreflective bands and wide, scared eyes. */
 const cone: Builder = (hero) => {
   const g = new THREE.Group();
   const rubber = finish('rubber', '#2A2A30', { repeat: 2 });
@@ -290,7 +290,7 @@ const chicken: Builder = (hero) => {
   return shadowed(g);
 };
 
-/** Dona Pressão: a spun-aluminium pressure cooker with bakelite handles and a trembling valve. */
+/** Mrs. Pressure: a spun-aluminium pressure cooker with bakelite handles and a trembling valve. */
 const cooker: Builder = (hero) => {
   const g = new THREE.Group();
   const steel = finish('steel', '#' + new THREE.Color(hero.color).lerp(new THREE.Color('#ffffff'), 0.35).getHexString());
@@ -398,7 +398,7 @@ const spring: Builder = (hero) => {
   return shadowed(g);
 };
 
-/** João-Bobo: an inflatable vinyl punching clown, always smiling, always rocking. */
+/** Wobbly Joe: an inflatable vinyl punching clown, always smiling, always rocking. */
 const rolyPoly: Builder = (hero) => {
   const g = new THREE.Group();
   const toy = new THREE.Group();

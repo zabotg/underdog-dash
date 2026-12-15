@@ -54,7 +54,7 @@ function trailTo(id: string): string[] {
 }
 
 const rulesFor = (track: TrackDef = fixture) => createRules({ track, heroes, abilities, dieFaces: 6 });
-const lineup = (...heroIds: string[]): PlayerSetup[] => heroIds.map((heroId, i) => ({ name: `Jogador ${i + 1}`, heroId }));
+const lineup = (...heroIds: string[]): PlayerSetup[] => heroIds.map((heroId, i) => ({ name: `Player ${i + 1}`, heroId }));
 
 /** Test driver: plays actions like the UI does, auto-stepping through plain movement. */
 class Driver {
@@ -171,7 +171,7 @@ const kinds = (d: Driver, ...types: string[]) => d.events.filter((e) => types.in
 
 const ids = (d: Driver, type: string, key = 'playerId') => d.events.filter((e) => e.type === type).map((e) => (e as unknown as Record<string, string>)[key]);
 
-describe('Bola de Boliche', () => {
+describe('Bowling Ball', () => {
   it('with a 6 squashes every piece it crosses, and they lose their next turn', () => {
     const d = new Driver(['bola', 'chinelo', 'sabonete', 'pote']).place({ 1: 'n2', 2: 'm3', 3: 'm5' });
     d.roll(6);
@@ -197,7 +197,7 @@ describe('Bola de Boliche', () => {
   });
 });
 
-describe('Chinelo Voador', () => {
+describe('Flying Flip-Flop', () => {
   it('may slap a piece on the space it ends on, sending it two spaces back', () => {
     const d = new Driver(['chinelo', 'ima']).place({ 1: 'n2' });
     d.roll(2);
@@ -221,7 +221,7 @@ describe('Chinelo Voador', () => {
   it('blocks rolling until the decision is made', () => {
     const d = new Driver(['chinelo', 'ima']).place({ 1: 'n2' });
     d.roll(2);
-    expect(d.rules.reduce(d.state, { type: 'roll', value: 3 }).error).toMatch(/poder/);
+    expect(d.rules.reduce(d.state, { type: 'roll', value: 3 }).error).toMatch(/power/);
     expect(d.rules.reduce(d.state, { type: 'usePower', option: 5 }).error).toBeDefined();
   });
 
@@ -233,7 +233,7 @@ describe('Chinelo Voador', () => {
   });
 });
 
-describe('Sabonete Fugitivo', () => {
+describe('Runaway Soap', () => {
   it('slides forward when a power sends it back', () => {
     const d = new Driver(['chinelo', 'sabonete']).place({ 1: 'n2' });
     d.state.players[1].usedRound = 1;
@@ -284,7 +284,7 @@ describe('Sabonete Fugitivo', () => {
   });
 });
 
-describe('Pote de Sorvete com Feijão', () => {
+describe('Ice Cream Tub of Beans', () => {
   it('with a 2 to 4 leaves a puddle where it started; the first piece to land there slides back', () => {
     const d = new Driver(['pote', 'chinelo']).place({ 0: 'm1' });
     d.roll(4);
@@ -313,7 +313,7 @@ describe('Pote de Sorvete com Feijão', () => {
   });
 });
 
-describe('Ímã de Geladeira', () => {
+describe('Fridge Magnet', () => {
   it('with a 2 or 3 may pull every piece within five spaces before moving', () => {
     const d = new Driver(['ima', 'chinelo', 'pote', 'bola']).place({ 0: 'm3', 1: 'm1', 2: 'm5', 3: 'm9' });
     d.roll(2);
@@ -339,7 +339,7 @@ describe('Ímã de Geladeira', () => {
   });
 });
 
-describe('Controle Remoto', () => {
+describe('Remote Control', () => {
   it('with a 5 may swap two pieces, itself included, up to five spaces apart', () => {
     const d = new Driver(['controle', 'chinelo', 'pote', 'bola']).place({ 1: 'm1', 2: 'm3', 3: 'm10' });
     d.roll(5);
@@ -366,7 +366,7 @@ describe('Controle Remoto', () => {
   });
 });
 
-describe('Caramelo', () => {
+describe('Caramel', () => {
   it('with a 1 dashes to two spaces behind the leader', () => {
     const d = new Driver(['caramelo', 'chinelo']).place({ 0: 'm1', 1: 'm6' });
     d.roll(1);
@@ -400,7 +400,7 @@ describe('Caramelo', () => {
   });
 });
 
-describe('Conélio', () => {
+describe('Conelius', () => {
   it('stops each rival once a lap, the first time it tries to pass, and flies with the leftover steps (up to two)', () => {
     const d = new Driver(['bola', 'caramelo', 'conelio']).place({ 0: 'm1', 1: 'm1', 2: 'm2' });
     d.roll(5);
@@ -432,7 +432,7 @@ describe('Conélio', () => {
   });
 });
 
-describe('Pipoca Nervosa', () => {
+describe('Nervous Popcorn', () => {
   it('pops a space when another player rolls a 6, before they move, once per round', () => {
     const d = new Driver(['chinelo', 'ima', 'pipoca']).place({ 0: 'm2', 1: 'm2', 2: 'm1' });
     d.roll(6);
@@ -456,7 +456,7 @@ describe('Pipoca Nervosa', () => {
   });
 });
 
-describe('Carrinho de Mercado', () => {
+describe('Shopping Cart', () => {
   it('with a 5 walks two more, picks everyone up and throws them two ahead, dizzy', () => {
     const d = new Driver(['carrinho', 'chinelo', 'ima']).place({ 0: 'm1', 1: 'm2', 2: 'm4' });
     d.roll(5);
@@ -481,7 +481,7 @@ describe('Carrinho de Mercado', () => {
   });
 });
 
-describe('Sanfona', () => {
+describe('Accordion', () => {
   it('with a 2 may draw everyone two spaces closer, without passing her', () => {
     const d = new Driver(['sanfona', 'chinelo', 'ima', 'pote']).place({ 0: 'm3', 1: 'm1', 2: 'm9', 3: 'm4' });
     d.roll(2);
@@ -506,7 +506,7 @@ describe('Sanfona', () => {
   });
 });
 
-describe('Galinha de Borracha', () => {
+describe('Rubber Chicken', () => {
   it('screams when slapped: the slapper goes back once its turn is over', () => {
     const d = new Driver(['bola', 'galinha', 'chinelo']).place({ 0: 'm3', 1: 'm5', 2: 'm3' });
     d.state.currentPlayer = 2;
@@ -527,7 +527,7 @@ describe('Galinha de Borracha', () => {
   });
 });
 
-describe('Dona Pressão', () => {
+describe('Mrs. Pressure', () => {
   it('gains at most one charge per round when pieces go past her', () => {
     const d = new Driver(['chinelo', 'bola', 'pressao']).place({ 0: 'm1', 1: 'm1', 2: 'm3' });
     d.roll(4);
@@ -547,7 +547,7 @@ describe('Dona Pressão', () => {
   });
 });
 
-describe('Fita K7', () => {
+describe('Cassette Tape', () => {
   it('with a 1 rewinds everyone to the start of the round, then walks its space', () => {
     const d = new Driver(['fita', 'chinelo', 'ima']).place({ 0: 'm4', 1: 'm6', 2: 'm9' });
     d.state.roundStart = { p1: trailTo('n1'), p2: trailTo('m1'), p3: trailTo('m2') };
@@ -572,7 +572,7 @@ describe('Fita K7', () => {
   });
 });
 
-describe('Dona Mola', () => {
+describe('Mrs. Spring', () => {
   it('does not launch another spring (a Papagaio copying her), so two springs never bounce forever', () => {
     const d = new Driver(['mola', 'papagaio']).place({ 0: 'm2', 1: 'm1' });
     d.roll(1);
@@ -605,7 +605,7 @@ describe('Dona Mola', () => {
   });
 });
 
-describe('João-Bobo', () => {
+describe('Wobbly Joe', () => {
   it('tips over to the next empty space when its walk ends on an occupied one', () => {
     const d = new Driver(['joao', 'chinelo', 'ima']).place({ 0: 'm1', 1: 'm3', 2: 'm4' });
     d.roll(2);
@@ -627,7 +627,7 @@ describe('João-Bobo', () => {
   });
 });
 
-describe('Papagaio Fofoqueiro', () => {
+describe('Gossip Parrot', () => {
   it('repeats the power of whoever played just before it', () => {
     const d = new Driver(['chinelo', 'papagaio']).place({ 0: 'm1', 1: 'm1' });
     d.roll(3);
@@ -653,7 +653,7 @@ describe('Papagaio Fofoqueiro', () => {
   });
 });
 
-describe('Lesma Lerda', () => {
+describe('Sluggish Snail', () => {
   it('leaves slime where it walked; whoever stops on it is stuck for a turn', () => {
     const d = new Driver(['lesma', 'chinelo']).place({ 0: 'm1', 1: 'fork' });
     d.roll(3);
@@ -759,10 +759,10 @@ describe('track data', () => {
 
   it('has four boards: one or two laps, with or without special spaces', () => {
     expect(boards.map((b) => [b.id, distanceToFinish(b, 'start')])).toEqual([
-      ['volta-completa', 30],
-      ['volta-maluca', 30],
-      ['duas-voltas', 62],
-      ['duas-voltas-malucas', 62],
+      ['one-lap', 30],
+      ['crazy-lap', 30],
+      ['two-laps', 62],
+      ['two-crazy-laps', 62],
     ]);
     for (const b of boards) expect(() => validateTrack(b)).not.toThrow();
     expect(boards[1].nodes.filter((n) => n.special)).toHaveLength(6);

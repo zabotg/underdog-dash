@@ -23,7 +23,7 @@ export function dieFace(value: number): SVGSVGElement {
   svg.setAttribute('viewBox', '0 0 4 4');
   svg.setAttribute('class', 'die-face');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `dado ${value}`);
+  svg.setAttribute('aria-label', `die showing ${value}`);
   const rect = document.createElementNS(ns, 'rect');
   rect.setAttribute('x', '0.15');
   rect.setAttribute('y', '0.15');
@@ -42,18 +42,18 @@ export function dieFace(value: number): SVGSVGElement {
 }
 
 export const KIND_LABEL: Record<PowerKind, string> = {
-  automatic: 'Automático',
-  optional: 'Pode usar',
-  passive: 'Passivo',
+  automatic: 'Automatic',
+  optional: 'Optional',
+  passive: 'Passive',
 };
 
 export const MOVE_LABEL: Record<string, string> = {
-  roll: 'Anda rolando',
-  fly: 'Anda voando',
-  slide: 'Anda escorregando',
-  hop: 'Anda aos pulinhos',
-  waddle: 'Anda rebolando',
-  zap: 'Anda trocando de canal',
+  roll: 'Rolls along',
+  fly: 'Flies',
+  slide: 'Slides',
+  hop: 'Hops',
+  waddle: 'Waddles',
+  zap: 'Teleports between channels',
 };
 
 /** The tag row of a power: its kind and the die faces that set it off. */
@@ -62,7 +62,7 @@ export function powerTags(ability: AbilityDef): HTMLElement {
   row.append(el('span', `kind kind-${ability.kind}`, KIND_LABEL[ability.kind]));
   if (ability.faces?.length) {
     const faces = el('span', 'faces');
-    faces.append(el('span', 'faces-label', 'Com'));
+    faces.append(el('span', 'faces-label', 'On'));
     ability.faces.forEach((f) => faces.append(dieFace(f)));
     row.append(faces);
   }
@@ -73,9 +73,9 @@ export function powerTags(ability: AbilityDef): HTMLElement {
 export function proCon(ability: AbilityDef): HTMLElement {
   const list = el('dl', 'pro-con');
   list.append(
-    el('dt', 'pro', 'Ponto forte'),
+    el('dt', 'pro', 'Strength'),
     el('dd', 'pro', ability.pro),
-    el('dt', 'con', 'Ponto fraco'),
+    el('dt', 'con', 'Weakness'),
     el('dd', 'con', ability.con),
   );
   return list;

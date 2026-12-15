@@ -15,19 +15,19 @@ let last = performance.now();
 
 /** What the loading screen says while each step runs (the step named is the one just finished). */
 const NEXT_TEXT: Record<string, string> = {
-  início: 'Carregando o jogo...',
-  fonte: 'Montando a mesa...',
-  'cena 3D': 'Separando as cartas...',
+  start: 'Loading the game...',
+  font: 'Setting up the table...',
+  '3D scene': 'Shuffling the cards...',
 };
 
 export function bootStep(name: string) {
   const now = performance.now();
   steps.push(name);
-  relay('etapa', `${name} (+${Math.round(now - last)} ms)`);
+  relay('step', `${name} (+${Math.round(now - last)} ms)`);
   last = now;
   const boot = document.getElementById('boot');
   if (!boot) return;
-  if (name === 'pronto') {
+  if (name === 'ready') {
     boot.classList.add('done');
     setTimeout(() => boot.remove(), 400);
   } else if (NEXT_TEXT[name]) document.getElementById('boot-step')!.textContent = NEXT_TEXT[name];
@@ -47,12 +47,12 @@ function show(text: string) {
     });
     document.body.append(box);
   }
-  box.textContent = `O jogo encontrou um erro ao carregar.\nEtapas concluídas: ${steps.join(' → ') || 'nenhuma'}\n\n${text}`;
+  box.textContent = `The game hit an error while loading.\nSteps finished: ${steps.join(' → ') || 'none'}\n\n${text}`;
 }
 
 export function bootError(error: unknown) {
   const text = error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error);
-  relay('erro', text);
+  relay('error', text);
   show(text);
 }
 

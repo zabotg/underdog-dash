@@ -12,7 +12,7 @@ function deviceId() {
 }
 
 function deviceName() {
-  return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Celular' : 'PC';
+  return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Phone' : 'Computer';
 }
 
 /**

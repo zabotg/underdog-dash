@@ -60,7 +60,7 @@ export interface PlayerState {
   trail: string[];
   /** Turns this player will lose before playing again. */
   skipTurns: number;
-  /** A counter owned by the piece's power (Dona Pressão's pressure). */
+  /** A counter owned by the piece's power (Mrs. Pressure's charges). */
   charges: number;
   /** Last round in which a once-per-round power was used, 0 if never. */
   usedRound: number;
@@ -173,7 +173,7 @@ export type GameEvent =
   | { type: 'chasedTail'; playerId: string }
   /** Caramelo dashes to one space behind the leader (a forcedMove follows). */
   | { type: 'fetched'; playerId: string; leaderId: string }
-  /** Conélio stops a piece trying to pass it, then flies the steps it had left. */
+  /** Conelius stops a piece trying to pass it, then flies the steps it had left. */
   | { type: 'blocked'; playerId: string; moverId: string; nodeId: string; leftover: number }
   /** Pipoca pops forward because someone rolled a 6. */
   | { type: 'popped'; playerId: string; rollerId: string }
@@ -188,7 +188,7 @@ export type GameEvent =
   /** Fita K7 puts every piece back where it stood when the round began. */
   | { type: 'rewound'; playerId: string; moves: { playerId: string; from: string; to: string }[] }
   | { type: 'boinged'; playerId: string; targetId: string }
-  /** João-Bobo ended on an occupied space and tips over to the next one. */
+  /** Wobbly Joe ended on an occupied space and tips over to the next one. */
   | { type: 'wobbled'; playerId: string }
   /** A small reaction from a character's drawback, shown as a speech bubble. */
   | { type: 'quirk'; playerId: string; quirk: Quirk }
