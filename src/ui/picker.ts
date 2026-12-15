@@ -62,7 +62,7 @@ export class CharacterPicker {
   private readonly back = el('button', 'picker-back', 'Back');
   private readonly stepTitle = el('h2', 'picker-step');
   private readonly summary = el('p', 'picker-summary');
-  private readonly title = el('h1', 'picker-title', 'Desgovernados');
+  private readonly title = el('h1', 'picker-title', 'Unhinged');
   onStart: (players: PlayerSetup[], boardId: string) => void = () => { };
 
   constructor(

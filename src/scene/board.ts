@@ -151,14 +151,14 @@ export function buildBoard(track: TrackDef): BoardPieces {
     do {
       ctx.font = `800 ${size}px ${FONT}`;
       size -= 10;
-    } while (ctx.measureText('Desgovernados').width > maxWidth && size > 60);
+    } while (ctx.measureText('Unhinged').width > maxWidth && size > 60);
     ctx.lineJoin = 'round';
     for (const [dx, dy, color] of [[22, 22, SPACE_COLORS[3]], [11, 11, SPACE_COLORS[0]]] as const) {
       ctx.fillStyle = color;
-      ctx.fillText('Desgovernados', titleCx + dx, titleCy + dy);
+      ctx.fillText('Unhinged', titleCx + dx, titleCy + dy);
     }
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Desgovernados', titleCx, titleCy);
+    ctx.fillText('Unhinged', titleCx, titleCy);
 
     // A few confetti marks around the title.
     const marks: [number, number, number][] = [

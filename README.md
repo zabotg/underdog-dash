@@ -1,4 +1,4 @@
-# Desgovernados
+# Unhinged
 
 A 3D board race for the browser, on computers and phones. Two to six characters race to the finish, and each one has a power with a strength and a weakness.
 
